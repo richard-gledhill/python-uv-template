@@ -1,3 +1,3 @@
 # API Reference
 
-::: scratch_cookiecutter_uv.foo
+::: python_uv_template.foo

@@ -1,4 +1,4 @@
-# Contributing to `scratch-cookiecutter-uv`
+# Contributing to `python-uv-template`
 
 Contributions are welcome, and they are greatly appreciated!
 Every little bit helps, and credit will always be given.
@@ -9,7 +9,7 @@ You can contribute in many ways:
 
 ## Report Bugs
 
-Report bugs at https://github.com/richard-gledhill/scratch-cookiecutter-uv/issues
+Report bugs at https://github.com/richard-gledhill/python-uv-template/issues
 
 If you are reporting a bug, please include:
 
@@ -29,11 +29,11 @@ Anything tagged with "enhancement" and "help wanted" is open to whoever wants to
 
 ## Write Documentation
 
-scratch-cookiecutter-uv could always use more documentation, whether as part of the official docs, in docstrings, or even on the web in blog posts, articles, and such.
+python-uv-template could always use more documentation, whether as part of the official docs, in docstrings, or even on the web in blog posts, articles, and such.
 
 ## Submit Feedback
 
-The best way to send feedback is to file an issue at https://github.com/richard-gledhill/scratch-cookiecutter-uv/issues.
+The best way to send feedback is to file an issue at https://github.com/richard-gledhill/python-uv-template/issues.
 
 If you are proposing a new feature:
 
@@ -44,22 +44,22 @@ If you are proposing a new feature:
 
 # Get Started!
 
-Ready to contribute? Here's how to set up `scratch-cookiecutter-uv` for local development.
+Ready to contribute? Here's how to set up `python-uv-template` for local development.
 Please note this documentation assumes you already have `uv` and `Git` installed and ready to go.
 
-1. Fork the `scratch-cookiecutter-uv` repo on GitHub.
+1. Fork the `python-uv-template` repo on GitHub.
 
 2. Clone your fork locally:
 
 ```bash
 cd <directory_in_which_repo_should_be_created>
-git clone git@github.com:YOUR_NAME/scratch-cookiecutter-uv.git
+git clone git@github.com:YOUR_NAME/python-uv-template.git
 ```
 
 3. Now we need to install the environment. Navigate into the directory
 
 ```bash
-cd scratch-cookiecutter-uv
+cd python-uv-template
 ```
 
 Then, install and activate the environment with:
@@ -127,4 +127,4 @@ Before you submit a pull request, check that it meets these guidelines:
 
 ## Conventions
 
-The project style guide is in [docs/development/conventions.md](https://github.com/richard-gledhill/scratch-cookiecutter-uv/blob/main/docs/development/conventions.md). Please read it before writing code.
+The project style guide is in [docs/development/conventions.md](https://github.com/richard-gledhill/python-uv-template/blob/main/docs/development/conventions.md). Please read it before writing code.

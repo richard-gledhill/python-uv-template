@@ -1,10 +1,10 @@
-site_name: scratch-cookiecutter-uv
-repo_url: https://github.com/richard-gledhill/scratch-cookiecutter-uv
-site_url: https://richard-gledhill.github.io/scratch-cookiecutter-uv
-site_description: This is a scratch repository template using cookiecutter-uv used to test personal customisation.
+site_name: python-uv-template
+repo_url: https://github.com/richard-gledhill/python-uv-template
+site_url: https://richard-gledhill.github.io/python-uv-template
+site_description: A template for Python projects managed with uv, with tooling, a development-docs layout and guidance for AI coding agents.
 site_author: Richard Gledhill
 edit_uri: edit/main/docs/
-repo_name: richard-gledhill/scratch-cookiecutter-uv
+repo_name: richard-gledhill/python-uv-template
 copyright: Maintained by <a href="https://richard-gledhill.com">richard-gledhill</a>.
 
 # docs/development/ holds internal docs
@@ -24,7 +24,7 @@ plugins:
   - mkdocstrings:
       handlers:
         python:
-          paths: ["src/scratch_cookiecutter_uv"]
+          paths: ["src/python_uv_template"]
 theme:
   name: material
   feature:
@@ -50,7 +50,7 @@ theme:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/richard-gledhill/scratch-cookiecutter-uv
+      link: https://github.com/richard-gledhill/python-uv-template
 
 markdown_extensions:
   - toc:
