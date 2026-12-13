@@ -75,7 +75,7 @@ pull requests in any other repository, including any cookiecutter-uv fork or tem
 
 ### When a GitHub Project is linked to the repository
 
-This repository's project is the user's GitHub project 6, `scratch-cookiecutter-uv`
+This repository's project is the user's GitHub project 6, `python-uv-template`
 (<https://github.com/users/richard-gledhill/projects/6>). Check it is still linked with
 `gh repo view --json projectsV2`; if no project is linked, skip this section.
 
