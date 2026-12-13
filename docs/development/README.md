@@ -8,7 +8,7 @@ the MkDocs part of `docs/`, one level up.
 |---|---|
 | [`constraints.md`](constraints.md) | The measured, tool-enforced quality bar. Project-wide and long-lived. Read before writing code; never weaken it to make a change pass. Protected: the guard hook blocks agent edits, so the owner changes it. |
 | [`conventions.md`](conventions.md) | The judgement-based style guide. Read before writing code. Protected: the guard hook blocks agent edits, so the owner changes it. |
-| [`requirements/`](requirements/README.md) | PRDs, product briefs and user stories. Human-owned and long-lived; the guard hook blocks agent edits to existing docs. |
+| [`requirements/`](requirements/README.md) | PRDs, product briefs and user stories. Human-owned and long-lived; agents don't edit an existing doc without asking. |
 | [`plan/`](plan/README.md) | The current piece of work: `SPEC.md`, `plan.md` and `todo.md`, plus an `archive/` of finished work. |
 | [`rfcs/`](rfcs/README.md) | Requests for change. In local mode (the default), `RFC-NNN-title.md` files reviewed as pull requests. In tracker mode, a pointer only: RFCs are items in the project's tracker. |
 | [`adr/`](adr/README.md) | Architecture decision records, `ADR-NNN-title.md`, sequential, never deleted. |

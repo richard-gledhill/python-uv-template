@@ -13,5 +13,6 @@ long-lived: a requirement outlasts the plans that build it.
 The technical spec for the work goes in [`../plan/SPEC.md`](../plan/README.md), which links back to its requirement
 here.
 
-Agents don't edit an existing doc here without asking, and create a new one only when asked. The guard hook blocks
-agent edits to existing files in this folder; creating a new file is allowed.
+Agents don't edit an existing doc here without asking, and create a new one only when asked. To have the guard hook
+enforce this, add `docs/development/requirements/` to `PROTECTED_DIRS` in `.claude/hooks/guard_docs.py` (empty by
+default): it then blocks agent edits to existing files in this folder, and still allows creating new ones.
