@@ -11,6 +11,7 @@ SKIP_DIRS = {".git", ".venv", "site", ".idea", ".mypy_cache", ".pytest_cache", "
 # Generated from past commit subjects, so it keeps the old name.
 SKIP_FILES = {"CHANGELOG.md"}
 SUBFOLDERS = ["requirements", "plan", "plan/archive", "rfcs", "adr", "architecture", "testing", "operations"]
+TEMPLATES = ["requirements/_template-prd.md", "rfcs/_template-rfc.md", "adr/_template-adr.md"]
 
 
 def test_dev_docs_index_readme_exists() -> None:
@@ -20,6 +21,19 @@ def test_dev_docs_index_readme_exists() -> None:
 @pytest.mark.parametrize("folder", SUBFOLDERS)
 def test_dev_docs_subfolder_readme_exists(folder: str) -> None:
     assert (DEV_DOCS / folder / "README.md").is_file()
+
+
+@pytest.mark.parametrize("template", TEMPLATES)
+def test_dev_docs_template_exists(template: str) -> None:
+    assert (DEV_DOCS / template).is_file()
+
+
+@pytest.mark.parametrize("template", TEMPLATES)
+def test_dev_docs_template_has_no_jinja_markers(template: str) -> None:
+    # A cookiecutter copy would render these markers instead of leaving the template unchanged.
+    text = (DEV_DOCS / template).read_text(encoding="utf-8")
+    assert "{{" not in text
+    assert "{%" not in text
 
 
 def test_dev_docs_agent_files_not_shipped() -> None:
@@ -75,7 +89,8 @@ def test_agents_md_documents_dev_docs_paths() -> None:
     assert "`docs/development/plan/SPEC.md`" in text
     assert "`docs/development/plan/archive/<YYYY-MM-feature>/`" in text
     assert "live in `docs/development/requirements/`" in text
-    assert "Don't create or copy RFCs into `docs/development/rfcs/`" in text
+    assert "In local mode (the default), each RFC is a `docs/development/rfcs/RFC-NNN-title.md` file" in text
+    assert "In tracker mode, the tracker is the single source of truth: don't create or copy RFCs into" in text
     assert "`docs/development/constraints.md`" in text
     assert "You may edit and add MkDocs pages" in text
 
