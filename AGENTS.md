@@ -47,17 +47,19 @@ These paths override any default paths in skills or commands:
 - When work ships, move `SPEC.md`, `plan.md` and `todo.md` together into
   `docs/development/plan/archive/<YYYY-MM-feature>/`, and update the requirement's Status.
   If `plan/` already has an unfinished plan for different work, stop and ask.
-- RFCs: if the project uses a GitHub Project, GitHub Issues or another tracker for RFCs, that tracker is the single
-  source of truth. Don't create or copy RFCs into `docs/development/rfcs/`; refer to the issue instead. When an RFC is
-  decided, record it as an ADR and link the ADR and issue both ways. Use `rfcs/` files only if no tracker exists;
-  [`docs/development/rfcs/README.md`](docs/development/rfcs/README.md) says which mode the project uses and gives the
-  local `RFC-NNN-title.md` format.
+- RFCs: [`docs/development/rfcs/README.md`](docs/development/rfcs/README.md) says which mode the project uses.
+  In local mode (the default), each RFC is a `docs/development/rfcs/RFC-NNN-title.md` file copied from
+  `_template-rfc.md` and reviewed in a pull request; a tracker item may link to it but never holds its text.
+  In tracker mode, the tracker is the single source of truth: don't create or copy RFCs into
+  `docs/development/rfcs/`; refer to the tracker item instead. When an RFC is decided, record it as an ADR and link
+  the ADR and the RFC both ways.
 - Never write development docs into the MkDocs content under `docs/` outside `development/`
 - You may edit and add MkDocs pages (user-facing docs under `docs/`, outside `development/`) and `mkdocs.yml`
   when a change needs it. Add new pages to `nav:` and run `make docs-test` to check the site still builds.
 - A hook enforces the development paths and protects `conventions.md` and `constraints.md` (and existing files in
   any directory listed in its `PROTECTED_DIRS`, empty by default). If a write is blocked,
   follow the redirect in the hook's message, or ask the user if the file is protected.
+- ID formats: see "Abbreviations and IDs" in docs/development/README.md. Use only the prefixes listed there; add a new prefix to that table before using it.
 
 ## Tracking work
 
