@@ -1,20 +1,17 @@
-# scratch-cookiecutter-uv
+# python-uv-template
 
-[![Release](https://img.shields.io/github/v/release/richard-gledhill/scratch-cookiecutter-uv)](https://img.shields.io/github/v/release/richard-gledhill/scratch-cookiecutter-uv)
-[![Build status](https://img.shields.io/github/actions/workflow/status/richard-gledhill/scratch-cookiecutter-uv/main.yml?branch=main)](https://github.com/richard-gledhill/scratch-cookiecutter-uv/actions/workflows/main.yml?query=branch%3Amain)
-[![Commit activity](https://img.shields.io/github/commit-activity/m/richard-gledhill/scratch-cookiecutter-uv)](https://img.shields.io/github/commit-activity/m/richard-gledhill/scratch-cookiecutter-uv)
-[![License](https://img.shields.io/github/license/richard-gledhill/scratch-cookiecutter-uv)](https://img.shields.io/github/license/richard-gledhill/scratch-cookiecutter-uv)
+[![Release](https://img.shields.io/github/v/release/richard-gledhill/python-uv-template)](https://img.shields.io/github/v/release/richard-gledhill/python-uv-template)
+[![Build status](https://img.shields.io/github/actions/workflow/status/richard-gledhill/python-uv-template/main.yml?branch=main)](https://github.com/richard-gledhill/python-uv-template/actions/workflows/main.yml?query=branch%3Amain)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/richard-gledhill/python-uv-template)](https://img.shields.io/github/commit-activity/m/richard-gledhill/python-uv-template)
+[![License](https://img.shields.io/github/license/richard-gledhill/python-uv-template)](https://img.shields.io/github/license/richard-gledhill/python-uv-template)
 
-This is a scratch Python project managed with [uv](https://docs.astral.sh/uv/). The purpose of this repository is to
-provide a testing ground for extending
-the [osprey-oss/cookiecutter-uv](https://github.com/osprey-oss/cookiecutter-uv) template. It also can be used as a
-reference for new
-repositories as it extends the functionality of the base uv cookiecutter template.
+A template for new Python projects managed with [uv](https://docs.astral.sh/uv/). It started from the
+[osprey-oss/cookiecutter-uv](https://github.com/osprey-oss/cookiecutter-uv) template and extends it with more
+tooling, a development-docs layout and guidance for AI coding agents.
 It is a self-contained project: its issues, pull requests, documentation and tooling all live in this repository and
-are tracked in its own
-GitHub project.
+are tracked in its own GitHub project.
 
-The Python package (`scratch_cookiecutter_uv`) is only a placeholder. The value of the repository is its tooling,
+The Python package (`python_uv_template`) is only a placeholder. The value of the repository is its tooling,
 its documentation layout, and the `AGENTS.md` and `CONTEXT.md` templates for AI coding agents.
 
 > **Template mode.** This repository stays a template: `docs/development/` holds only generic scaffolding, with no
@@ -22,8 +19,8 @@ its documentation layout, and the `AGENTS.md` and `CONTEXT.md` templates for AI 
 > [project](https://github.com/users/richard-gledhill/projects/6). If you use this repository as a template for a real
 > project, delete this note and the "Template mode" section of `AGENTS.md`.
 
-- **Github repository**: <https://github.com/richard-gledhill/scratch-cookiecutter-uv/>
-- **Documentation**: <https://richard-gledhill.github.io/scratch-cookiecutter-uv/>
+- **Github repository**: <https://github.com/richard-gledhill/python-uv-template/>
+- **Documentation**: <https://richard-gledhill.github.io/python-uv-template/>
 
 ___
 
@@ -52,7 +49,7 @@ ___
 - Branch and commit names based on [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
   (e.g. `feat/config-command`, `fix(parser): handle empty input`). A workflow checks branch names on pull requests
   (advisory only), and the changelog is generated from commit subjects when a release publishes the docs. Rules are in
-  [conventions.md](https://github.com/richard-gledhill/scratch-cookiecutter-uv/blob/main/docs/development/conventions.md).
+  [conventions.md](https://github.com/richard-gledhill/python-uv-template/blob/main/docs/development/conventions.md).
 - Dependabot updates GitHub Actions (grouped into one pull request) and uv dependencies, including `uv.lock`, monthly,
   waiting 7 days after a release before proposing it. Its `dependabot/` branches are exempt from the branch-name check.
 - Development docs under `docs/development/` (constraints, requirements, plan, ADRs, RFCs, architecture, testing and operations), excluded
@@ -167,7 +164,7 @@ Publishing the release runs `.github/workflows/on-release-main.yml`. It fails if
 │   ├── modules.md
 │   └── development/      # development docs, excluded from MkDocs
 ├── src/
-│   └── scratch_cookiecutter_uv/
+│   └── python_uv_template/
 ├── tests/
 ├── AGENTS.md             # rules for AI coding agents
 ├── CLAUDE.md             # imports AGENTS.md
@@ -210,7 +207,7 @@ Then clean up the template itself:
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](https://github.com/richard-gledhill/scratch-cookiecutter-uv/blob/main/CONTRIBUTING.md) for how to report bugs, suggest features and submit
+Contributions are welcome. See [CONTRIBUTING.md](https://github.com/richard-gledhill/python-uv-template/blob/main/CONTRIBUTING.md) for how to report bugs, suggest features and submit
 pull requests.
 
 Work is tracked as GitHub issues in this repository, labelled `issue`, `bugfix` or `rfc` (a request for change,
@@ -221,7 +218,7 @@ And if you are so inclined or use this for commercial work you can
 
 ## License
 
-Released under the MIT License. See [LICENSE](https://github.com/richard-gledhill/scratch-cookiecutter-uv/blob/main/LICENSE) for the full text.
+Released under the MIT License. See [LICENSE](https://github.com/richard-gledhill/python-uv-template/blob/main/LICENSE) for the full text.
 
 ---
 

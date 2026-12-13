@@ -1,4 +1,4 @@
-from scratch_cookiecutter_uv.foo import foo
+from python_uv_template.foo import foo
 
 
 def test_foo():
