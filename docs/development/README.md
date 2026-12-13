@@ -112,7 +112,7 @@ Archived phases keep their IDs in `plan/archive/YYYY-MM-<phase>/`.
 
 ## From requirement to shipped work
 
-1. **Requirement**: a person writes `requirements/<feature>-prd.md` with `Status: Draft`, and marks it `Accepted`
+1. **Requirement**: a person writes `requirements/<feature>-prd.md` with `status: Draft`, and marks it `Accepted`
    when it is ready to build.
 2. **RFC**: a design question that needs discussion is raised as an `rfcs/RFC-NNN-title.md` file in a pull request,
    or as a tracker item if the project uses tracker mode (see [`rfcs/`](rfcs/README.md)).
