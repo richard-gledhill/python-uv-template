@@ -80,7 +80,7 @@ jobs:
           no-group: docs
 
       - name: Run tests
-        run: uv run python -m pytest tests
+        run: make test
 
   tests-and-type-check:
     needs: changes
@@ -104,7 +104,7 @@ jobs:
           no-group: docs
 
       - name: Run tests
-        run: uv run python -m pytest tests
+        run: make test
 
       - name: Check typing
         run: uv run mypy

@@ -56,7 +56,8 @@ hygiene), then mypy and deptry.
 make test
 ```
 
-This runs pytest, including doctests, and prints a coverage report. To run a single test or a narrower selection:
+This runs pytest, including doctests, and prints a coverage report. It fails if branch coverage is under 90%
+(`fail_under` in `pyproject.toml`); CI and tox run the same command. To run a single test or a narrower selection:
 
 ```bash
 uv run python -m pytest tests/test_foo.py -k some_case

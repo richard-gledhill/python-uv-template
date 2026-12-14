@@ -11,7 +11,7 @@ A change is done only when both pass on a clean tree:
 
 - `make check`: `uv lock --locked`, `pre-commit run -a` (file hygiene, `ruff check`, `ruff format`), `mypy`, and
   `deptry src`.
-- `make test`: `pytest --doctest-modules --cov --cov-report=term-missing` (coverage is reported, not enforced).
+- `make test`: `pytest --doctest-modules --cov --cov-report=term-missing` (fails if coverage is under 90%; CI and `tox` run the same command).
 
 ## Type checking
 
@@ -38,6 +38,4 @@ elsewhere.
 
 ## Coverage
 
-- Coverage is measured with `pytest-cov`, configured in `pyproject.toml` (`[tool.coverage.run]`: `source = ["src"]`, branch coverage). `make test` prints a missing-lines report and `tox` writes `coverage.xml`.
-- TODO: no threshold is enforced yet. Set one (for example `fail_under = <N>` under `[tool.coverage.report]`) and
-  record it here.
+- Coverage is measured with `pytest-cov`, configured in `pyproject.toml` (`[tool.coverage.run]`: `source = ["src"]`, branch coverage). `make test`, CI and `tox` print a missing-lines report and fail if total coverage is under 90% (`fail_under = 90` under `[tool.coverage.report]`). Don't lower the threshold to make a change pass.
