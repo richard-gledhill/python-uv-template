@@ -12,9 +12,18 @@ repos:
       - id: end-of-file-fixer
       - id: trailing-whitespace
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: "v0.15.7"
+  # Local hooks run the ruff pinned in uv.lock, so its version has a single source.
+  - repo: local
     hooks:
       - id: ruff-check
-        args: [--exit-non-zero-on-fix]
+        name: ruff check
+        entry: uv run ruff check --exit-non-zero-on-fix
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
       - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
+        require_serial: true

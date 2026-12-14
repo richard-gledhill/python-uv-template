@@ -62,7 +62,7 @@ This runs pytest, including doctests, and prints a coverage report. To run a sin
 uv run python -m pytest tests/test_foo.py -k some_case
 ```
 
-To run the tests across every supported Python version (3.12 to 3.14), run `uv run tox`.
+To run the tests across every supported Python version (3.12 to 3.15), run `uv run tox`.
 
 ### Preview the documentation
 
@@ -114,7 +114,7 @@ Run `make` with no arguments to list them.
 ### Continuous integration
 
 The GitHub Actions workflow in `.github/workflows/main.yml` runs on every pull request and push to `main`. It tests on
-the oldest and newest supported Python (3.12 and 3.14). Pull requests that touch only root Markdown files or `docs/`
+the oldest and newest supported Python (3.12 and 3.15). Pull requests that touch only root Markdown files or `docs/`
 skip the matrix and mypy and run the tests once. Draft pull requests run nothing until they're marked ready for
 review. A final `ci-ok` job reports the overall result, and it is the one check for the branch ruleset to require.
 
