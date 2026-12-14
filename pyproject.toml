@@ -13,6 +13,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Software Development :: Libraries :: Python Modules",
     # PyPI rejects any upload with this classifier. Remove it if a project built from this template is published.
     "Private :: Do Not Upload",
@@ -40,6 +41,8 @@ docs = [
 ]
 
 [tool.uv]
+# The one place the uv version is set: local uv checks it and setup-uv reads it in CI.
+required-version = ">=0.11"
 # Local `uv sync` and `uv run` install both groups; CI jobs leave out the one they don't need.
 default-groups = ["dev", "docs"]
 

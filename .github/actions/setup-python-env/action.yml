@@ -6,10 +6,6 @@ inputs:
     description: "Python version to use"
     required: true
     default: "3.12"
-  uv-version:
-    description: "uv version to use"
-    required: true
-    default: "0.10.12"
   no-group:
     description: "Dependency group to leave out, e.g. docs (default: install all default groups)"
     required: false
@@ -30,9 +26,9 @@ runs:
     - name: Install uv
       uses: astral-sh/setup-uv@v7
       with:
-        version: ${{ inputs.uv-version }}
+        # No `version`: setup-uv reads `required-version` from pyproject.toml.
         enable-cache: 'true'
-        cache-suffix: ${{ matrix.python-version }}
+        cache-suffix: ${{ inputs.python-version }}
 
     # Set as an env var, not a sync flag, so later `uv run` calls don't add the group back.
     - name: Leave out a dependency group
