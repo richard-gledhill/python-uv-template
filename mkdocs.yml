@@ -59,3 +59,5 @@ markdown_extensions:
       generic: true
   - pymdownx.snippets:
       check_paths: true
+  # Fenced code blocks inside list items, as in README.md
+  - pymdownx.superfences
