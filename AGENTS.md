@@ -11,6 +11,9 @@ This repository is a template, so `docs/development/` holds only generic scaffol
   architecture or roadmap files. Edit the scaffolding only to improve the template itself.
 - The GitHub issues and project are the only record of changes and decisions. Close a decided `rfc` with a comment
   stating the decision instead of writing an ADR.
+- **This repository's own values** for the placeholders in [Tracking work](#tracking-work): `<owner>` is
+  `richard-gledhill`, `<project number>` is `6`, `<repository>` is `python-uv-template`, and the project is
+  <https://github.com/users/richard-gledhill/projects/6>.
 
 **When this repository is used as a template for a real project, delete this section** (and the matching note in
 `README.md`), so the development-docs rules below apply.
@@ -63,7 +66,7 @@ These paths override any default paths in skills or commands:
 
 ## Tracking work
 
-This repository is tied only to the `python-uv-template` project. Don't link to, reference, or create issues or
+This repository is tied only to the `<repository>` project. Don't link to, reference, or create issues or
 pull requests in any other repository, including any cookiecutter-uv fork or template.
 
 - Track work as GitHub issues in this repository. Label each one `issue`, `bugfix` or `rfc` (a request for change,
@@ -75,8 +78,8 @@ pull requests in any other repository, including any cookiecutter-uv fork or tem
 
 ### When a GitHub Project is linked to the repository
 
-This repository's project is the user's GitHub project 6, `python-uv-template`
-(<https://github.com/users/richard-gledhill/projects/6>). Check it is still linked with
+This repository's project is the user's GitHub project `<project number>`, `<repository>`
+(`https://github.com/users/<owner>/projects/<project number>`). Check it is still linked with
 `gh repo view --json projectsV2`; if no project is linked, skip this section.
 
 - **Access.** `gh project` commands need the `project` token scope (`gh auth status` lists it). If it is missing, ask
@@ -84,9 +87,9 @@ This repository's project is the user's GitHub project 6, `python-uv-template`
 - **Don't change the project's setup.** Leave its fields, field options and views alone. Setting a value on an item
   (Status, Iteration, Priority) is fine; adding or renaming a field or option is not.
 - **Every new issue goes on the board.** After `gh issue create`, add it with
-  `gh project item-add 6 --owner richard-gledhill --url <issue url> --format json`, then set its Status to `Backlog`
-  explicitly with `gh project item-edit` (look up the field and option IDs with
-  `gh project field-list 6 --owner richard-gledhill --format json`). Don't rely on a default status.
+  `gh project item-add <project number> --owner <owner> --url <issue url> --format json`,
+  then set its Status to `Backlog` explicitly with `gh project item-edit` (look up the field and option IDs with
+  `gh project field-list <project number> --owner <owner> --format json`). Don't rely on a default status.
 - **Built-in workflows are on**: auto-add to project, item added, item closed, auto-close issue, pull request
   linked, pull request merged. Still add each new issue and set `Backlog` yourself (`item-add` returns the existing
   item if auto-add got there first), but leave the rest of the status changes the workflows make to them.
@@ -97,12 +100,12 @@ This repository's project is the user's GitHub project 6, `python-uv-template`
 - **Planning only when asked.** Setting Iteration, Priority or `Ready` is the user's call, and so is rolling
   unfinished work over to the next iteration. When asked, set Iteration with
   `gh project item-edit --iteration-id` and Priority with `--single-select-option-id`, taking the IDs from
-  `gh project field-list 6 --owner richard-gledhill --format json`.
+  `gh project field-list <project number> --owner <owner> --format json`.
 - **Status follows the work**, for an issue the user has asked you to work on: set `In progress` when you start and
   `In review` when its PR is open. Don't set `Done` by hand: merging a PR with `Closes #N` closes the issue and the
   workflow sets `Done`. After the merge, check the status and fix it only if the workflow didn't.
 - **Verify, then report.** `gh project` calls occasionally fail or lag. Retry a failed call, check the result with
-  `gh project item-list 6 --owner richard-gledhill --format json` (an item can take a few seconds to appear), and
+  `gh project item-list <project number> --owner <owner> --format json` (an item can take a few seconds to appear), and
   list the issue numbers, labels and status you set.
 
 ## Commands

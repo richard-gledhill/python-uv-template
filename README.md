@@ -200,10 +200,31 @@ once, in the new repository's settings:
 
 Then clean up the template itself:
 
-- Remove the `Private :: Do Not Upload` classifier from `pyproject.toml` if the package will be published to PyPI.
-- Delete the "Template mode" notes in this README and `AGENTS.md`.
-- Replace the `<placeholder>` text in `AGENTS.md`, `CONTEXT.md` and `docs/development/conventions.md`, and the
-  placeholder package in `src/`.
+1. Remove the `Private :: Do Not Upload` classifier from `pyproject.toml` if the package will be published to PyPI.
+2. Delete the "Template mode" notes in this README and `AGENTS.md`. The `AGENTS.md` one also holds this template's
+   own owner and project.
+3. Rename the package: rename its folder in `src/`, then replace the template's import name (with underscores) and
+   distribution name (with hyphens) everywhere they appear, including `pyproject.toml`, `mkdocs.yml`,
+   `docs/modules.md`, the tests and this README. Run `uv lock` to update `uv.lock`.
+4. Replace the template's owner, name and URLs with your own:
+   - `pyproject.toml`: `authors` and `[project.urls]`.
+   - `mkdocs.yml`: `site_name`, `site_author`, `repo_url`, `site_url`, `repo_name`, `copyright` and
+     `extra.social`.
+   - This README: the title, badges, links and the project structure tree.
+   - `CONTRIBUTING.md`: the title and the issue and repository links.
+   - `LICENSE`: the copyright holder.
+5. Reset `CHANGELOG.md` to its header: delete everything from the first `##` heading down. The release workflow
+   regenerates it from your commits.
+6. Remove the Buy Me a Coffee link from the Contributing section of this README.
+7. In the "Tracking work" section of `AGENTS.md`, fill in `<owner>`, `<project number>` and `<repository>`, or
+   delete the section if you track work somewhere else (or just its GitHub Project part if no project is linked).
+8. Replace the rest of the `<placeholder>` text in `AGENTS.md`, `CONTEXT.md` and `docs/development/conventions.md`,
+   and the placeholder code in `src/` and `tests/`.
+9. Check that nothing still names the template or its owner. This should print nothing:
+
+   ```bash
+   git grep -n -i -e 'python[-_]uv[-_]template' -e 'gled[h]ill'
+   ```
 
 ## Contributing
 
