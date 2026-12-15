@@ -8,6 +8,10 @@ def foo(bar: str) -> str:
 
     Returns:
         Description of return value
+
+    Examples:
+        >>> foo("bar")
+        'bar'
     """
 
     return bar
