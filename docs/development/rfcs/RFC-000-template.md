@@ -1,27 +1,31 @@
 ---
-title: RFC-NNN <Title>
+title: RFC-NNN <short description>
 status: Draft            # Draft | In review | Accepted | Rejected | Withdrawn | Implemented
-author: <name>
-reviewers: <names>
+owner: <name>
 created: YYYY-MM-DD
-decision-by: YYYY-MM-DD
-links:
-  prd: <requirements/<feature>-prd.md, if any>
-  issue: <#issue>
-  adrs: <ADR-NNN produced by this RFC>
+updated: YYYY-MM-DD
+links:                   # leave blank any that don't apply
+  issue: <#issue or URL>
+  prd: <requirements/<feature>-prd.md>
+  rfcs: <RFC-NNN>
+  adrs: <ADR-NNN>
+  supersedes: <document this one replaces>
+  superseded-by: <document that replaces this one>
 ---
 
 <!-- Local mode (the default): save as docs/development/rfcs/RFC-NNN-<title>.md, continuing the existing
-     sequence, and open a pull request to review it.
+     sequence, and open a pull request to review it. This template is RFC-000; real RFCs start at RFC-001.
      Tracker mode (see rfcs/README.md): paste these sections into a tracker item marked as an RFC, and use its ID. -->
 
-# RFC-NNN <Title>
+# RFC-NNN <short description>
+
+**Reviewers:** <names>. **Decision by:** YYYY-MM-DD.
 
 ## Summary
 <One paragraph: what you propose and why. A reader who stops here should still get the point.>
 
 ## Context
-<Current state, the problem or requirement being solved (cite `<feature>-prd R2`), and constraints.>
+<Current state, the problem or requirement being solved (cite `<feature>-prd FR2`), and constraints.>
 
 ## Proposal
 <The design: components, data flow, interfaces, data model changes. Add a diagram if it helps.

@@ -17,9 +17,9 @@ in its own issue tracker, as `AGENTS.md` describes.
 The default. RFCs are versioned with the code they change, and are reviewed line by line in a pull request.
 
 - One file per RFC, named `RFC-NNN-title.md` (for example `RFC-001-plugin-loading.md`). Numbers are sequential:
-  continue the existing sequence, ignoring `_template-rfc.md`. RFCs are never deleted; a rejected or withdrawn RFC
-  keeps its file and status.
-- Copy [`_template-rfc.md`](_template-rfc.md) to start one. Its front matter lists the allowed statuses.
+  continue the existing sequence. `RFC-000-template.md` is the template, not an RFC, so the first real RFC is
+  `RFC-001`. RFCs are never deleted; a rejected or withdrawn RFC keeps its file and status.
+- Copy [`RFC-000-template.md`](RFC-000-template.md) to start one. Its front matter lists the allowed statuses.
 - Open a pull request that adds the file in status `Draft`, and set it to `In review` when it is ready for comments.
   Discussion happens on the pull request; fold what is agreed back into the file.
 - Once decided, fill in the Decision section and set the status, merge the pull request, record the outcome as an
@@ -32,7 +32,7 @@ An alternative, for a project that prefers to hold RFCs in an online tracker (an
 discussion forum).
 
 - Raise each RFC as a tracker item marked as an RFC (for example with an `rfc` label), using the sections of
-  [`_template-rfc.md`](_template-rfc.md). Discussion happens on the item, and its ID is the RFC's ID.
+  [`RFC-000-template.md`](RFC-000-template.md). Discussion happens on the item, and its ID is the RFC's ID.
 - Don't create or copy RFC files into this folder.
 - Once decided, record the decision on the item, record the outcome as an ADR in [`../adr/`](../adr/README.md),
   link the ADR and the item to each other, and close the item.

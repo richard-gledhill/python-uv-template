@@ -52,7 +52,7 @@ These paths override any default paths in skills or commands:
   If `plan/` already has an unfinished plan for different work, stop and ask.
 - RFCs: [`docs/development/rfcs/README.md`](docs/development/rfcs/README.md) says which mode the project uses.
   In local mode (the default), each RFC is a `docs/development/rfcs/RFC-NNN-title.md` file copied from
-  `_template-rfc.md` and reviewed in a pull request; a tracker item may link to it but never holds its text.
+  `RFC-000-template.md` and reviewed in a pull request; a tracker item may link to it but never holds its text.
   In tracker mode, the tracker is the single source of truth: don't create or copy RFCs into
   `docs/development/rfcs/`; refer to the tracker item instead. When an RFC is decided, record it as an ADR and link
   the ADR and the RFC both ways.
@@ -62,7 +62,7 @@ These paths override any default paths in skills or commands:
 - A hook enforces the development paths and protects `conventions.md` and `constraints.md` (and existing files in
   any directory listed in its `PROTECTED_DIRS`, empty by default). If a write is blocked,
   follow the redirect in the hook's message, or ask the user if the file is protected.
-- ID formats: see "Abbreviations and IDs" in docs/development/README.md. Use only the prefixes listed there; add a new prefix to that table before using it.
+- ID formats: see "Abbreviations and IDs" in docs/development/README.md. Use only the prefixes listed there; add a new prefix to its IDs table before using it.
 
 ## Tracking work
 
@@ -70,7 +70,7 @@ This repository is tied only to the `<repository>` project. Don't link to, refer
 pull requests in any other repository, including any cookiecutter-uv fork or template.
 
 - Track work as GitHub issues in this repository. Label each one `issue`, `bugfix` or `rfc` (a request for change,
-  discussed before it is built).
+  discussed before it is built). A spike is an `issue` whose title starts with "Spike:".
 - Create, edit, close or move issues and project items only when the user asks.
 - A decided `rfc` is recorded as an ADR in `docs/development/adr/`; link the issue and the ADR to each other.
   In [template mode](#template-mode), record the decision in a comment on the issue instead.

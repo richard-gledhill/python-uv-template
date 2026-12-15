@@ -4,10 +4,10 @@ What the product should do and why: PRDs, product briefs and user stories. Writt
 long-lived: a requirement outlasts the plans that build it.
 
 - Name each doc `<feature>-prd.md`, for example `auth-flow-prd.md`, and start it from
-  [`_template-prd.md`](_template-prd.md).
+  [`PRD-template.md`](PRD-template.md).
 - Keep the doc's status in the `status:` field of its front matter: `Draft`, `Accepted`, `Done` or `Superseded`.
   Update it when the work ships (`Done`) or a newer doc replaces it (`Superseded`, with the replacement in
-  `superseded-by:`).
+  `superseded-by:` under `links:`).
 - Move an abandoned doc to `archive/` rather than deleting it.
 
 The technical spec for the work goes in [`../plan/SPEC.md`](../plan/README.md), which links back to its requirement

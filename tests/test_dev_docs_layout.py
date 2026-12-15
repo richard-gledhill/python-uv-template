@@ -11,7 +11,7 @@ SKIP_DIRS = {".git", ".venv", "site", ".idea", ".mypy_cache", ".pytest_cache", "
 # Generated from past commit subjects, so it keeps the old name.
 SKIP_FILES = {"CHANGELOG.md"}
 SUBFOLDERS = ["requirements", "plan", "plan/archive", "rfcs", "adr", "architecture", "testing", "operations"]
-TEMPLATES = ["requirements/_template-prd.md", "rfcs/_template-rfc.md", "adr/_template-adr.md"]
+TEMPLATES = ["requirements/PRD-template.md", "rfcs/RFC-000-template.md", "adr/ADR-000-template.md"]
 
 
 def test_dev_docs_index_readme_exists() -> None:
@@ -93,6 +93,14 @@ def test_agents_md_documents_dev_docs_paths() -> None:
     assert "In tracker mode, the tracker is the single source of truth: don't create or copy RFCs into" in text
     assert "`docs/development/constraints.md`" in text
     assert "You may edit and add MkDocs pages" in text
+
+
+def test_dev_docs_readme_has_ids_section_agents_md_cites() -> None:
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    readme = (DEV_DOCS / "README.md").read_text(encoding="utf-8")
+    assert 'see "Abbreviations and IDs" in docs/development/README.md' in agents
+    assert "## Abbreviations and IDs" in readme
+    assert "### IDs" in readme
 
 
 def test_hook_settings_register_guard_script() -> None:

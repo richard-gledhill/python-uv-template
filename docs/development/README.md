@@ -1,14 +1,14 @@
 # Development docs
 
-Everything about *building* this project lives here. This folder is excluded from the MkDocs site
-(`exclude_docs` in `mkdocs.yml`), so nothing in it is published. Anything users should read belongs in
-the MkDocs part of `docs/`, one level up.
+Everything about *building* this project lives here. This folder is excluded from the published
+documentation site, so nothing in it is published. Anything users should read belongs in the published part of
+`docs/`, one level up.
 
 | Path | What goes there |
 |---|---|
 | [`constraints.md`](constraints.md) | The measured, tool-enforced quality bar. Project-wide and long-lived. Read before writing code; never weaken it to make a change pass. Protected: the guard hook blocks agent edits, so the owner changes it. |
 | [`conventions.md`](conventions.md) | The judgement-based style guide. Read before writing code. Protected: the guard hook blocks agent edits, so the owner changes it. |
-| [`requirements/`](requirements/README.md) | PRDs, product briefs and user stories. Human-owned and long-lived; agents don't edit an existing doc without asking. |
+| [`requirements/`](requirements/README.md) | Product requirements documents (PRDs), product briefs and user stories. Human-owned and long-lived; agents don't edit an existing doc without asking. |
 | [`plan/`](plan/README.md) | The current piece of work: `SPEC.md`, `plan.md` and `todo.md`, plus an `archive/` of finished work. |
 | [`rfcs/`](rfcs/README.md) | Requests for change. In local mode (the default), `RFC-NNN-title.md` files reviewed as pull requests. In tracker mode, a pointer only: RFCs are items in the project's tracker. |
 | [`adr/`](adr/README.md) | Architecture decision records, `ADR-NNN-title.md`, sequential, never deleted. |
@@ -16,99 +16,67 @@ the MkDocs part of `docs/`, one level up.
 | [`testing/`](testing/README.md) | Test strategy and plans. |
 | [`operations/`](operations/README.md) | Runbooks, rollback plans, postmortems. |
 
-`requirements/`, `rfcs/` and `adr/` each hold a `_template-*.md` to copy when starting a new document. The leading
-`_` sorts it first; it is not part of any numbered sequence.
-
-## Document abbreviations
-
-| Abbreviation | Document | Where |
-|---|---|---|
-| `PRD` | Product requirements document for one feature or product area | `requirements/<feature>-prd.md` |
-| `SRS` | Software requirements specification: project-wide requirements | `requirements/` |
-| `SDD` | Software design description: the architecture and its components | `architecture/` |
-| `DDR` | Design decision record: the decision log kept before ADR files start | `adr/` |
-| `RFC` | Request for change, discussed before it is built | `rfcs/RFC-NNN-title.md`, or a tracker item |
-| `ADR` | Architecture decision record, one file per decision | `adr/ADR-NNN-title.md` |
-| `SPEC` | Technical spec for the current work | `plan/SPEC.md` |
+`requirements/`, `rfcs/` and `adr/` each hold a template to copy when starting a new document, named after
+its document type: `PRD-template.md`, `RFC-000-template.md` and `ADR-000-template.md`. RFCs and ADRs are numbered,
+so their template is number 000 and is never a real record: the first real one is 001. PRDs are named by
+feature (`<feature>-prd.md`), not numbered, so the PRD template has no number.
 
 ## Abbreviations and IDs
 
-Numbers are never reused or renumbered. A superseded item keeps its ID and stays citable. Each series is defined in one document; other documents cite it. A project uses only the series it needs. Leave unused ones here so the prefixes stay reserved.
+Spell out every abbreviation the first time a document uses it.
 
-### Requirements (SRS or PRD, `requirements/`)
+### Documents
 
-| ID | Meaning | Format |
+| Document | What it is | Where |
 |---|---|---|
-| `FR` | Functional requirement: group per capability area, then item | `FR2`, `FR2.5` |
-| `NFR` | Non-functional requirement, one per quality attribute (performance, security, cost, recovery …) | `NFR3` |
-| `T` | Assumption confirmed in the owner's review | `T1` |
-| `R` | Requirement local to one PRD; cite as `<feature>-prd R2` | `R1` |
+| PRD | Product requirements document for one feature or product area | `requirements/<feature>-prd.md` |
+| SPEC | Technical spec for the current work | `plan/SPEC.md` |
+| ADR | Architecture decision record, one file per decision | `adr/ADR-NNN-title.md` |
+| RFC | Request for change, discussed before it is built | `rfcs/RFC-NNN-title.md`, or a tracker item in tracker mode |
+| Architecture overview (optional) | The system's design: components, interfaces and data model. No abbreviation. | `architecture/overview.md` |
 
-### Design (SDD, `architecture/`)
+### IDs
 
-| ID | Meaning | Format |
+Numbers are never reused or renumbered: a superseded item keeps its ID and stays citable. Each ID is defined in one
+document, and other documents cite it. IDs are written `PREFIX-N`, with a hyphen. Requirement IDs are the one
+exception: `FR2`, not `FR-2`, because they are always cited together with their PRD's name. Use only the prefixes in
+this table; add a row before using a new one.
+
+| ID | Meaning | Format | Defined in |
+|---|---|---|---|
+| `ADR` | Architecture decision record, numbered in sequence across the project | `ADR-001` | `adr/` |
+| `RFC` | Request for change. In local mode (the default), numbered in sequence with its own counter, like ADRs. In tracker mode, the tracker item's ID | `RFC-001` | `rfcs/`, or the tracker |
+| `FR` | Functional requirement, numbered within its PRD: a group per capability area, then an item | `FR2`, `FR2.5`, cited as `<feature>-prd FR2` | The PRD |
+| `NFR` | Non-functional requirement (performance, security, cost, recovery …), numbered within its PRD | `NFR1`, cited as `<feature>-prd NFR1` | The PRD |
+| `QU` | Open question for the owner, with a default answer that applies if the owner doesn't reply | `QU-1` | The PRD, `SPEC.md` or `plan.md` that raises it |
+
+Work is tracked as issues and pull requests, and cited by number: `#123`. "PR" always means a pull request. A spike
+(a short investigation that answers a question before anything is built) is an `issue` whose title starts with
+"Spike:"; there is no separate label.
+
+### Plan vocabulary (`plan.md` and `todo.md`)
+
+Write these terms out in full, never as a letter: "Phase 1", not `P1`.
+
+| Term | Meaning | Example |
 |---|---|---|
-| `AD` | Architecture decision inside the SDD, with its own status | `AD-01` |
-| `C` | Component (module, script, workflow, bot, site …) | `C-01` |
-| `I` | Interface or data format (schema, file format, registry, report) | `I-01` |
-| `W` | Workflow (set-up, contribute, validate, release …) | `W-01` |
-| `V` | Verification item: a behaviour proven in a spike before build | `V-01` |
-
-### Decisions (`adr/`)
-
-| ID | Meaning | Format |
-|---|---|---|
-| `ADR` | Decision recorded as its own file | `ADR-001` |
-| `QA` | Owner decision from Q&A review, in a DDR (decision log) | `QA-01` |
-| `DR` | Design decision applied without an owner question, in a DDR | `DR-01` |
-| `RFC` | Proposal; the issue number if a tracker is used, otherwise a file | `#123` or `RFC-001` |
-
-Once ADR files start, the DDR's `QA` and `DR` series are frozen, and new decisions are ADRs only. A decided RFC becomes an ADR, linked both ways.
-
-### Review references (DDR "Gap ref" column)
-
-| ID | Meaning |
-|---|---|
-| `A1`, `G1` … | Gap analysis or gap review item; one letter per review or area |
-| `H1`, `M1`, `L1` | Engineering review finding, by severity (high, medium, low) |
-| `TQ1`, `DQ1` … | Owner Q&A round on one topic; the first letter names the topic |
-| `O1` … | Outstanding item settled in one pass (change log) |
-
-The DDR preamble lists each review with its date.
-
-### Plan (`plan/`, restart in each phase)
-
-| ID | Meaning | Format |
-|---|---|---|
-| `P` | Build phase; "Set-up" precedes P0 | `P0`, `P1` |
-| `PR n` | Pull request grouping within a phase's plan, not a GitHub number | `PR 1` |
-| `S` | Session run outside the main repo (e.g. a sandbox rehearsal) | `S1` |
-| `OD` | Open decision, with a default that applies if the owner doesn't answer | `OD-1` |
-| `PP` | Proposed change to a fixed document (SRS, SDD, DDR, ADR) awaiting approval | `PP-1` |
-| Step | Ordered step in `plan.md`, with a check and an Outcomes row in `todo.md` | `Step 3` |
+| Phase | A stage of the build | Phase 1 |
+| Checkpoint | A group of tasks within a phase that is reviewed and merged together, usually as one pull request | Checkpoint 2 |
+| Task | An ordered task in `plan.md`, with a check and an Outcomes row in `todo.md` | Task 3 |
 | **NEEDS YOU** | `todo.md` marker for something only the owner can supply | — |
 
-Archived phases keep their IDs in `plan/archive/YYYY-MM-<phase>/`.
+Checkpoint and task numbers restart in each phase. Archived work keeps its numbers in
+`plan/archive/YYYY-MM-<feature>/`.
 
-### Finding codes (if the project has its own validation checks)
+### Optional
 
-`<PFX>nnn`, where `<PFX>` is a short project prefix and the hundreds digit names the check (for example `0xx` change rules, `1xx` format conformance, `2xx` metadata schema, `3xx` body structure, `4xx` links and paths, `5xx` generated-file freshness, `6xx` identifiers, `7xx` publishing rules, `8xx` configurable warnings, `9xx` review completeness). The registry lives in code and is mirrored in `architecture/finding-codes.md` with the fixture that proves each code. A retired code is never reused.
+Use these only if the project needs them.
 
-### Evidence labels
-
-| Label | Meaning |
-|---|---|
-| **[Doc]** | Verified against primary documentation |
-| **[Test]** | Verified by a test build or run |
-| **[Inf]** | Inferred, not verified |
-
-### Lookalikes to read carefully
-
-- `PR 3` is a plan grouping; a GitHub pull request is written `#17`.
-- `P2` is a build phase, not a priority.
-- `QA-12` is an owner decision, not quality assurance; `DR-05` is a design decision, not disaster recovery.
-- `G` (review gap) and `T` (assumption) may be reused by other files, e.g. `G1` in `testing/known-gaps.md`. Read the prefix together with the file name.
-- `FR` or `NFR` in a test or finding name traces back to the requirement it proves.
+- **Finding codes**, if the project ships its own validation checks: `<PFX>nnn` with a slug name, for example
+  `ABC101 missing-title`. `<PFX>` is a short project prefix, and the hundreds digit groups related checks. The
+  registry lives in code. A retired code is never reused.
+- **Evidence labels**, marking how a claim was checked: **[Doc]** verified against primary documentation,
+  **[Test]** verified by a test build or run, **[Inf]** inferred, not verified.
 
 ## From requirement to shipped work
 
