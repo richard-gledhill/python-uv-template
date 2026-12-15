@@ -1,17 +1,22 @@
 ---
-status: Proposed         # Proposed | Accepted | Deprecated | Superseded by ADR-NNN
-date: YYYY-MM-DD
-deciders: <names>
-consulted: <names>       # optional
-informed: <names>        # optional
-links:
-  rfc: <RFC-NNN or #issue>   # optional
-  supersedes: <ADR-NNN>      # optional
+title: ADR-NNN <short description>
+status: Proposed         # Proposed | Accepted | Deprecated | Superseded
+owner: <name>
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+links:                   # leave blank any that don't apply
+  issue: <#issue or URL>
+  prd: <requirements/<feature>-prd.md>
+  rfcs: <RFC-NNN>
+  adrs: <ADR-NNN>
+  supersedes: <document this one replaces>
+  superseded-by: <document that replaces this one>
 ---
 
 <!-- Save as docs/development/adr/ADR-NNN-<title>.md, continuing the existing sequence (see .adr-dir).
-     Never delete or renumber an ADR. To change a decision, write a new ADR and set this one to
-     "Superseded by ADR-NNN". -->
+     This template is ADR-000; real ADRs start at ADR-001.
+     Never delete or renumber an ADR. To change a decision, write a new ADR, set this one's status to
+     Superseded, and link the two with `supersedes` and `superseded-by`. -->
 
 # ADR-NNN <Short title phrased as the decision, e.g. "Use PostgreSQL for primary storage">
 
@@ -28,6 +33,8 @@ links:
 3. <Option C>
 
 ## Decision
+**Deciders:** <names>. **Consulted:** <names, optional>. **Informed:** <names, optional>.
+
 Chosen: **<Option A>**, because <the reason, tied to the drivers>.
 
 ## Consequences

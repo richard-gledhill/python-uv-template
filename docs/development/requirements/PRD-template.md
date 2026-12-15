@@ -4,12 +4,16 @@ status: Draft            # Draft | Accepted | Done | Superseded
 owner: <name>
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
-superseded-by:           # <other-prd>.md, if Superseded
-links:                   # tracker epic or issue, related RFCs and ADRs
-  - <#issue or URL>
+links:                   # leave blank any that don't apply
+  issue: <#issue or URL>
+  prd: <requirements/<feature>-prd.md>
+  rfcs: <RFC-NNN>
+  adrs: <ADR-NNN>
+  supersedes: <document this one replaces>
+  superseded-by: <document that replaces this one>
 ---
 
-<!-- Save as docs/development/requirements/<feature>-prd.md.
+<!-- Product requirements document (PRD). Save as docs/development/requirements/<feature>-prd.md.
      Human-owned. Agents: don't edit an existing PRD without asking. -->
 
 # <Feature or product area>
@@ -28,15 +32,17 @@ links:                   # tracker epic or issue, related RFCs and ADRs
 - <Explicitly out of scope>
 
 ## Requirements
-Numbers are local to this PRD. Cite them as `<feature>-prd R2`. Never reuse or renumber them.
+Functional (FR) and non-functional (NFR) requirements are numbered within this PRD. Cite them as `<feature>-prd FR2`.
+Never reuse or renumber them.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| R1 | <The system must …> | Must |
-| R2 | <The system should …> | Should |
-| R3 | <…> | Could |
+| FR1 | <The system must …> | Must |
+| FR2 | <The system should …> | Should |
+| FR2.1 | <A detail of FR2 …> | Should |
+| NFR1 | <Performance, security, accessibility, cost or compliance limit for this feature only> | Must |
 
-**Non-functional (NFR):** <performance, security, accessibility, cost or compliance limits that apply to this feature only. Project-wide limits live in `docs/development/constraints.md`.>
+Project-wide non-functional limits live in `docs/development/constraints.md`; don't repeat them here.
 
 ## Success metrics
 - <Metric>: <baseline> → <target> by <date>
@@ -45,7 +51,7 @@ Numbers are local to this PRD. Cite them as `<feature>-prd R2`. Never reuse or r
 - <Deadline, budget, platform, dependency, or an assumption that could prove false>
 
 ## Open questions
-- [ ] <Question> (owner: <name>, needed by: <date>)
+- [ ] QU-1 <Question> (owner: <name>, needed by: <date>, default if unanswered: <answer>)
 
 ## Delivery
 <Filled in as work ships: SPEC/plan archive folder(s) (`plan/archive/YYYY-MM-<feature>/`), release version, and anything deferred.>
