@@ -1,3 +1,4 @@
+import ast
 import io
 import json
 import os
@@ -8,6 +9,7 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 import pytest
 
@@ -23,19 +25,22 @@ class HookResult:
 
 
 HookRunner = Callable[[str | None], HookResult]
-StdinRunner = Callable[[str], HookResult]
+
+
+class StdinRunner(Protocol):
+    def __call__(self, stdin: str, hook: Path = HOOK) -> HookResult: ...
 
 
 @pytest.fixture
 def run_hook_stdin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> StdinRunner:
     """Run the hook script in-process the way Claude Code does: text on stdin, exit code and stderr out."""
 
-    def _run(stdin: str) -> HookResult:
+    def _run(stdin: str, hook: Path = HOOK) -> HookResult:
         monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
         monkeypatch.setattr(sys, "stdin", io.StringIO(stdin))
         code = 0
         try:
-            runpy.run_path(str(HOOK), run_name="__main__")
+            runpy.run_path(str(hook), run_name="__main__")
         except SystemExit as exit_:
             code = exit_.code if isinstance(exit_.code, int) else 0
         return HookResult(returncode=code, stderr=capsys.readouterr().err)
@@ -65,6 +70,26 @@ def make_protected_files(root: Path) -> None:
     (root / "docs" / "development").mkdir(parents=True, exist_ok=True)
     for name in ("conventions.md", "constraints.md"):
         (root / "docs" / "development" / name).write_text("x", encoding="utf-8")
+
+
+def configured_protected_dirs() -> tuple[str, ...]:
+    """The hook's PROTECTED_DIRS, so the tests still pass in a project that lists directories in it."""
+    for node in ast.parse(HOOK.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.AnnAssign | ast.Assign):
+            targets = [node.target] if isinstance(node, ast.AnnAssign) else node.targets
+            if any(isinstance(t, ast.Name) and t.id == "PROTECTED_DIRS" for t in targets) and node.value:
+                return tuple(ast.literal_eval(node.value))
+    msg = f"PROTECTED_DIRS not found in {HOOK}"
+    raise AssertionError(msg)
+
+
+def hook_with_protected_dirs(directory: Path, protected_dirs: tuple[str, ...]) -> Path:
+    """A copy of the hook in `directory` with PROTECTED_DIRS set to `protected_dirs`."""
+    source = HOOK.read_text(encoding="utf-8")
+    line = next(line for line in source.splitlines() if line.startswith("PROTECTED_DIRS"))
+    copy = directory / HOOK.name
+    copy.write_text(source.replace(line, f"PROTECTED_DIRS: tuple[str, ...] = {protected_dirs!r}"), encoding="utf-8")
+    return copy
 
 
 # endregion
@@ -120,12 +145,36 @@ def test_guard_missing_protected_file_creation_passes(tmp_path: Path, rel_path: 
     "rel_path",
     ["docs/development/requirements/auth-flow-prd.md", "docs/development/requirements/archive/old-prd.md"],
 )
-def test_guard_existing_requirements_file_edit_passes(tmp_path: Path, rel_path: str, run_hook: HookRunner) -> None:
-    # PROTECTED_DIRS is empty by default, so existing requirements files are not protected.
+def test_guard_existing_requirements_file_follows_protected_dirs(
+    tmp_path: Path, rel_path: str, run_hook: HookRunner
+) -> None:
+    # PROTECTED_DIRS is empty in the template; a project may list requirements/ in it.
     existing = tmp_path / rel_path
     existing.parent.mkdir(parents=True)
     existing.write_text("Status: Draft", encoding="utf-8")
-    assert run_hook(str(existing)).returncode == 0
+    expected = 2 if rel_path.startswith(configured_protected_dirs()) else 0
+    assert run_hook(str(existing)).returncode == expected
+
+
+def test_guard_protected_dirs_existing_file_blocked(
+    tmp_path: Path, tmp_path_factory: pytest.TempPathFactory, run_hook_stdin: StdinRunner
+) -> None:
+    hook = hook_with_protected_dirs(tmp_path_factory.mktemp("hook"), ("docs/development/requirements/",))
+    rel_path = "docs/development/requirements/auth-flow-prd.md"
+    (tmp_path / rel_path).parent.mkdir(parents=True)
+    (tmp_path / rel_path).write_text("Status: Draft", encoding="utf-8")
+    result = run_hook_stdin(write_payload(tmp_path, rel_path), hook=hook)
+    assert result.returncode == 2
+    assert "is protected" in result.stderr
+
+
+def test_guard_protected_dirs_new_file_passes(
+    tmp_path: Path, tmp_path_factory: pytest.TempPathFactory, run_hook_stdin: StdinRunner
+) -> None:
+    hook = hook_with_protected_dirs(tmp_path_factory.mktemp("hook"), ("docs/development/requirements/",))
+    (tmp_path / "docs" / "development" / "requirements").mkdir(parents=True)
+    payload = write_payload(tmp_path, "docs/development/requirements/new-prd.md")
+    assert run_hook_stdin(payload, hook=hook).returncode == 0
 
 
 @pytest.mark.parametrize(
