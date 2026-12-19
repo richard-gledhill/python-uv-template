@@ -118,8 +118,8 @@ def test_agents_md_ties_repo_to_its_own_issue_tracking() -> None:
     text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     assert "## Tracking work" in text
     assert "`issue`, `bugfix` or `rfc`" in text
-    if "## Template mode" in text:  # a project made from the template deletes this section and its project link
-        assert "projects/6" in text
+    if "## Template mode" in text:  # a project made from the template deletes this section
+        assert "This repository has no GitHub Project" in text
     assert "including any cookiecutter-uv fork or template" in text
     assert "### When a GitHub Project is linked to the repository" in text
     assert "set its Status to `Backlog`" in text
