@@ -31,8 +31,9 @@ actually implemented vs. still partial or deferred. See
 
 ## Development docs location
 
-In [template mode](#template-mode), only the rules for `constraints.md`, `conventions.md`, MkDocs pages and the hook
-apply. All development documentation lives under `docs/development/`, which is excluded from the MkDocs site.
+In [template mode](#template-mode), only the rules for `constraints.md`, `conventions.md`, the published docs pages and the
+hook apply. All development documentation lives under `docs/development/`, which is excluded from the published
+documentation site.
 These paths override any default paths in skills or commands:
 
 - Constraints: `docs/development/constraints.md` — project-wide; read before writing code; do not weaken it to make a change pass
@@ -56,9 +57,9 @@ These paths override any default paths in skills or commands:
   In tracker mode, the tracker is the single source of truth: don't create or copy RFCs into
   `docs/development/rfcs/`; refer to the tracker item instead. When an RFC is decided, record it as an ADR and link
   the ADR and the RFC both ways.
-- Never write development docs into the MkDocs content under `docs/` outside `development/`
-- You may edit and add MkDocs pages (user-facing docs under `docs/`, outside `development/`) and `mkdocs.yml`
-  when a change needs it. Add new pages to `nav:` and run `make docs-test` to check the site still builds.
+- Never write development docs into the published docs content under `docs/` outside `development/`
+- You may edit and add the published docs pages (user-facing docs under `docs/`, outside `development/`) and
+  `zensical.toml` when a change needs it. Add new pages to its `nav` and run `make docs-test` to check the site still builds.
 - A hook enforces the development paths and protects `conventions.md` and `constraints.md` (and existing files in
   any directory listed in its `PROTECTED_DIRS`, empty by default). If a write is blocked,
   follow the redirect in the hook's message, or ask the user if the file is protected.

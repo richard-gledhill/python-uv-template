@@ -153,7 +153,7 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
-# mkdocs/zensical documentation
+# zensical documentation
 /site
 
 # mypy

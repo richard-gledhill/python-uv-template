@@ -2,7 +2,7 @@
 
 Reads the tool call as JSON on stdin. Exit 2 (with a message on stderr) blocks the write and tells the
 agent what to do instead; exit 0 allows it. It fails closed: a payload that isn't JSON or has no
-tool_input.file_path is blocked too, since Claude Code lets a write through on any other exit code. Edits to MkDocs content and mkdocs.yml are allowed.
+tool_input.file_path is blocked too, since Claude Code lets a write through on any other exit code. Edits to the published docs content and zensical.toml are allowed.
 conventions.md and constraints.md ship with the project and are protected: only the owner changes them. Add a
 directory to PROTECTED_DIRS to protect its existing files the same way; creating a new one is still allowed.
 Shell-command edits (mv, sed) are not seen by this hook.

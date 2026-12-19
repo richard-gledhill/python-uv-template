@@ -35,9 +35,9 @@ dev = [
     "pytest-cov>=7.1.0",
 ]
 docs = [
-    "mkdocs>=1.6.1",
-    "mkdocs-material>=9.7.6",
     "mkdocstrings[python]>=1.0.3",
+    # 0.x: a minor release may break the build, so each one is a separate Dependabot PR
+    "zensical>=0.1.7,<0.2",
 ]
 
 [tool.uv]
