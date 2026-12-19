@@ -33,6 +33,11 @@ updates:
     # Optional: delete or comment out this groups block to get one PR per update instead
     # (then raise open-pull-requests-limit, e.g. to 10, as updates arrive in one monthly burst).
     groups:
+      # Zensical is 0.x, where a minor release may break the docs build, so its updates
+      # get their own PR. Listed first: an update joins the first group that matches it.
+      zensical:
+        patterns:
+          - "zensical"
       uv-minor-patch:
         update-types:
           - "minor"

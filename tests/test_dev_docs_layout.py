@@ -1,4 +1,5 @@
 import json
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -7,7 +8,8 @@ ROOT = Path(__file__).parent.parent
 DEV_DOCS = ROOT / "docs" / "development"
 # Spelled in two parts so this file doesn't match its own no-reference check.
 OLD_PLAN_DIR = "build" + "-plan"
-SKIP_DIRS = {".git", ".venv", "site", ".idea", ".mypy_cache", ".pytest_cache", ".ruff_cache", "__pycache__"}
+# site/ and .cache/ are the docs build output and Zensical's build cache.
+SKIP_DIRS = {".git", ".venv", "site", ".cache", ".idea", ".mypy_cache", ".pytest_cache", ".ruff_cache", "__pycache__"}
 # Generated from past commit subjects, so it keeps the old name.
 SKIP_FILES = {"CHANGELOG.md"}
 SUBFOLDERS = ["requirements", "plan", "plan/archive", "rfcs", "adr", "architecture", "testing", "operations"]
@@ -47,9 +49,10 @@ def test_dev_docs_old_layout_absent(old_path: str) -> None:
     assert not (DEV_DOCS / old_path).exists()
 
 
-def test_mkdocs_excludes_development_folder() -> None:
-    text = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
-    assert "exclude_docs: |\n  development/" in text.replace("\r\n", "\n")
+def test_docs_site_excludes_development_folder() -> None:
+    with (ROOT / "zensical.toml").open("rb") as f:
+        project = tomllib.load(f)["project"]
+    assert "development/" in project["exclude_docs"].split()
 
 
 def test_adr_dir_points_at_adr_folder() -> None:
@@ -92,7 +95,7 @@ def test_agents_md_documents_dev_docs_paths() -> None:
     assert "In local mode (the default), each RFC is a `docs/development/rfcs/RFC-NNN-title.md` file" in text
     assert "In tracker mode, the tracker is the single source of truth: don't create or copy RFCs into" in text
     assert "`docs/development/constraints.md`" in text
-    assert "You may edit and add MkDocs pages" in text
+    assert "You may edit and add the published docs pages" in text
 
 
 def test_dev_docs_readme_has_ids_section_agents_md_cites() -> None:
