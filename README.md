@@ -131,8 +131,8 @@ repository's settings:
 Then clean up the template itself:
 
 1. Remove the `Private :: Do Not Upload` classifier from `pyproject.toml` if the package will be published to PyPI.
-2. Delete the "Template mode" notes in this README and `AGENTS.md`. The `AGENTS.md` one also holds this template's
-   own owner and project.
+2. Delete the "Template mode" notes in this README and `AGENTS.md`, and the `tests/template/` folder, which checks
+   this template's own wording. The `AGENTS.md` note also holds this template's own owner and repository.
 3. Rename the package: rename its folder in `src/`, then replace the template's import name (with underscores) and
    distribution name (with hyphens) everywhere they appear, including `pyproject.toml`, `zensical.toml`,
    `docs/modules.md`, the tests and this README. Run `uv lock` to update `uv.lock`.
