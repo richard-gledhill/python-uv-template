@@ -68,7 +68,7 @@ These paths override any default paths in skills or commands:
 ## Tracking work
 
 This repository is tied only to the `<repository>` project. Don't link to, reference, or create issues or
-pull requests in any other repository, including any cookiecutter-uv fork or template.
+pull requests in any other repository.
 
 - Track work as GitHub issues in this repository. Label each one `issue`, `bugfix` or `rfc` (a request for change,
   discussed before it is built). A spike is an `issue` whose title starts with "Spike:".
