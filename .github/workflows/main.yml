@@ -122,7 +122,7 @@ jobs:
           no-group: dev
 
       - name: Check if documentation can be built
-        run: uv run mkdocs build -s
+        run: uv run zensical build --clean --strict
 
   ci-ok:
     # The ruleset's only required check, so renaming a job or changing the matrix never

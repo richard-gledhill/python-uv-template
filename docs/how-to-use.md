@@ -68,11 +68,11 @@ To run the tests across every supported Python version (3.12 to 3.15), run `uv r
 ### Preview the documentation
 
 ```bash
-make docs        # build and serve the site at http://127.0.0.1:8000
+make docs        # build and serve the site at http://localhost:8000
 make docs-test   # check the site builds without warnings or errors
 ```
 
-Pages live in `docs/` and are listed in the `nav` of `mkdocs.yml`. Everything under `docs/development/` stays out of
+Pages live in `docs/` and are listed in the `nav` of `zensical.toml`. Everything under `docs/development/` stays out of
 the published site.
 
 ### Build the package

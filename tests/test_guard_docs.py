@@ -203,7 +203,7 @@ def test_guard_new_requirements_file_creation_passes(tmp_path: Path, rel_path: s
         "src/x.py",
         "docs/index.md",
         "docs/new-page.md",
-        "mkdocs.yml",
+        "zensical.toml",
     ],
 )
 def test_guard_allowed_paths_pass(tmp_path: Path, rel_path: str, run_hook: HookRunner) -> None:
