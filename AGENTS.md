@@ -9,11 +9,11 @@ This repository is a template, so `docs/development/` holds only generic scaffol
 
 - Don't write project-specific development docs: no requirements, `SPEC.md`, `plan.md`, `todo.md`, ADRs, RFCs,
   architecture or roadmap files. Edit the scaffolding only to improve the template itself.
-- The GitHub issues and project are the only record of changes and decisions. Close a decided `rfc` with a comment
+- The GitHub issues are the only record of changes and decisions. Close a decided `rfc` with a comment
   stating the decision instead of writing an ADR.
 - **This repository's own values** for the placeholders in [Tracking work](#tracking-work): `<owner>` is
-  `richard-gledhill`, `<project number>` is `6`, `<repository>` is `python-uv-template`, and the project is
-  <https://github.com/users/richard-gledhill/projects/6>.
+  `richard-gledhill` and `<repository>` is `python-uv-template`. This repository has no GitHub Project, so skip
+  [When a GitHub Project is linked to the repository](#when-a-github-project-is-linked-to-the-repository).
 
 **When this repository is used as a template for a real project, delete this section** (and the matching note in
 `README.md`), so the development-docs rules below apply.
