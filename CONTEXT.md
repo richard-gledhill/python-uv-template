@@ -1,31 +1,31 @@
-# <Project name>
+# <placeholder: Project name>
 
-<One or two sentences: what the project does, in the project's own words.>
+<placeholder: One or two sentences: what the project does, in the project's own words.>
 
 ## Language
 
-### <Area 1, e.g. the main structure the project manages>
+### <placeholder: Area 1, e.g. the main structure the project manages>
 
-**<Term>**:
-<One-sentence definition: what it is, and how it relates to neighbouring terms.>
-_Avoid_: <Synonym>, <synonym>, <synonym>
+**<placeholder: Term>**:
+<placeholder: One-sentence definition: what it is, and how it relates to neighbouring terms.>
+_Avoid_: <placeholder: Synonym>, <placeholder: synonym>, <placeholder: synonym>
 
-**<Term>**:
-<Definition.>
-_Avoid_: <Synonym>. <Optional note on where the avoided word still appears and what it means there.>
+**<placeholder: Term>**:
+<placeholder: Definition.>
+_Avoid_: <placeholder: Synonym>. <placeholder: Optional note on where the avoided word still appears and what it means there.>
 
-### <Area 2, e.g. how decisions or processing work>
+### <placeholder: Area 2, e.g. how decisions or processing work>
 
-**<Term>**:
-<Definition.>
-_Avoid_: <Synonym> (<why it is wrong: it means something else, e.g. "that one renames files">)
+**<placeholder: Term>**:
+<placeholder: Definition.>
+_Avoid_: <placeholder: Synonym> (<placeholder: why it is wrong: it means something else, e.g. "that one renames files">)
 
-**<Term>**:
-<Definition.>
-_Avoid_: <Synonym>, <synonym>
+**<placeholder: Term>**:
+<placeholder: Definition.>
+_Avoid_: <placeholder: Synonym>, <placeholder: synonym>
 
-### <Area 3, e.g. records, state and history>
+### <placeholder: Area 3, e.g. records, state and history>
 
-**<Term>**:
-<Definition.>
-_Avoid_: <Synonym>, <synonym>
+**<placeholder: Term>**:
+<placeholder: Definition.>
+_Avoid_: <placeholder: Synonym>, <placeholder: synonym>

@@ -9,10 +9,12 @@ This repository is a template, so `docs/development/` holds only generic scaffol
 
 - Don't write project-specific development docs: no requirements, `SPEC.md`, `plan.md`, `todo.md`, ADRs, RFCs,
   architecture or roadmap files. Edit the scaffolding only to improve the template itself.
-- The GitHub issues are the only record of changes and decisions. Close a decided `rfc` with a comment
-  stating the decision instead of writing an ADR.
-- **This repository's own values** for the placeholders in [Tracking work](#tracking-work): `<owner>` is
-  `richard-gledhill` and `<repository>` is `python-uv-template`. This repository has no GitHub Project, so skip
+- Of the [Development docs location](#development-docs-location) rules, only those for `constraints.md`,
+  `conventions.md`, the published docs pages and the hook apply.
+- The GitHub issues are the only record of changes and decisions. Write no RFC or ADR files: raise a request for
+  change as an `rfc` issue, and once it is decided, close it with a comment stating the decision.
+- **This repository's own values** for the placeholders in [Tracking work](#tracking-work): `<placeholder: owner>` is
+  `richard-gledhill` and `<placeholder: repository>` is `python-uv-template`. This repository has no GitHub Project, so skip
   [When a GitHub Project is linked to the repository](#when-a-github-project-is-linked-to-the-repository).
 
 **When this repository is used as a template for a real project, delete this section** (and the matching note in
@@ -20,20 +22,19 @@ This repository is a template, so `docs/development/` holds only generic scaffol
 
 ## What this is
 
-<One paragraph: what the project does, who it is for, and its key guarantees or constraints.>
+<placeholder: One paragraph: what the project does, who it is for, and its key guarantees or constraints.>
 Full design rationale: [docs/development/architecture/](docs/development/architecture/README.md).
-Domain language (<key terms>) is defined in [CONTEXT.md](CONTEXT.md) — use those terms.
+Domain language (<placeholder: key terms>) is defined in [CONTEXT.md](CONTEXT.md) — use those terms.
 
 **Before assuming a described feature is fully wired, check
-[docs/development/<roadmap>.md](docs/development/<roadmap>.md)** — it tracks what's
+[docs/development/<placeholder: roadmap>.md](docs/development/<placeholder: roadmap>.md)** — it tracks what's
 actually implemented vs. still partial or deferred. See
 [docs/development/README.md](docs/development/README.md) for the full doc index.
 
 ## Development docs location
 
-In [template mode](#template-mode), only the rules for `constraints.md`, `conventions.md`, the published docs pages and the
-hook apply. All development documentation lives under `docs/development/`, which is excluded from the published
-documentation site.
+All development documentation lives under `docs/development/`, which is excluded from the published documentation
+site.
 These paths override any default paths in skills or commands:
 
 - Constraints: `docs/development/constraints.md` — project-wide; read before writing code; do not weaken it to make a change pass
@@ -67,20 +68,19 @@ These paths override any default paths in skills or commands:
 
 ## Tracking work
 
-This repository is tied only to the `<repository>` project. Don't link to, reference, or create issues or
+This repository is tied only to the `<placeholder: repository>` project. Don't link to, reference, or create issues or
 pull requests in any other repository.
 
 - Track work as GitHub issues in this repository. Label each one `issue`, `bugfix` or `rfc` (a request for change,
   discussed before it is built). A spike is an `issue` whose title starts with "Spike:".
 - Create, edit, close or move issues and project items only when the user asks.
 - A decided `rfc` is recorded as an ADR in `docs/development/adr/`; link the issue and the ADR to each other.
-  In [template mode](#template-mode), record the decision in a comment on the issue instead.
 - Reference the issue in commits and PRs (`Closes #N`).
 
 ### When a GitHub Project is linked to the repository
 
-This repository's project is the user's GitHub project `<project number>`, `<repository>`
-(`https://github.com/users/<owner>/projects/<project number>`). Check it is still linked with
+This repository's project is the user's GitHub project `<placeholder: project number>`, `<placeholder: repository>`
+(`https://github.com/users/<placeholder: owner>/projects/<placeholder: project number>`). Check it is still linked with
 `gh repo view --json projectsV2`; if no project is linked, skip this section.
 
 - **Access.** `gh project` commands need the `project` token scope (`gh auth status` lists it). If it is missing, ask
@@ -88,9 +88,9 @@ This repository's project is the user's GitHub project `<project number>`, `<rep
 - **Don't change the project's setup.** Leave its fields, field options and views alone. Setting a value on an item
   (Status, Iteration, Priority) is fine; adding or renaming a field or option is not.
 - **Every new issue goes on the board.** After `gh issue create`, add it with
-  `gh project item-add <project number> --owner <owner> --url <issue url> --format json`,
+  `gh project item-add <placeholder: project number> --owner <placeholder: owner> --url <issue url> --format json`,
   then set its Status to `Backlog` explicitly with `gh project item-edit` (look up the field and option IDs with
-  `gh project field-list <project number> --owner <owner> --format json`). Don't rely on a default status.
+  `gh project field-list <placeholder: project number> --owner <placeholder: owner> --format json`). Don't rely on a default status.
 - **Built-in workflows are on**: auto-add to project, item added, item closed, auto-close issue, pull request
   linked, pull request merged. Still add each new issue and set `Backlog` yourself (`item-add` returns the existing
   item if auto-add got there first), but leave the rest of the status changes the workflows make to them.
@@ -101,22 +101,22 @@ This repository's project is the user's GitHub project `<project number>`, `<rep
 - **Planning only when asked.** Setting Iteration, Priority or `Ready` is the user's call, and so is rolling
   unfinished work over to the next iteration. When asked, set Iteration with
   `gh project item-edit --iteration-id` and Priority with `--single-select-option-id`, taking the IDs from
-  `gh project field-list <project number> --owner <owner> --format json`.
+  `gh project field-list <placeholder: project number> --owner <placeholder: owner> --format json`.
 - **Status follows the work**, for an issue the user has asked you to work on: set `In progress` when you start and
   `In review` when its PR is open. Don't set `Done` by hand: merging a PR with `Closes #N` closes the issue and the
   workflow sets `Done`. After the merge, check the status and fix it only if the workflow didn't.
 - **Verify, then report.** `gh project` calls occasionally fail or lag. Retry a failed call, check the result with
-  `gh project item-list <project number> --owner <owner> --format json` (an item can take a few seconds to appear), and
+  `gh project item-list <placeholder: project number> --owner <placeholder: owner> --format json` (an item can take a few seconds to appear), and
   list the issue numbers, labels and status you set.
 
 ## Commands
 
 ```bash
 make install    # uv sync + install pre-commit hooks
-make check      # uv lock --locked, pre-commit run -a, <type checker>, <dependency checker>
+make check      # uv lock --locked, pre-commit run -a, <placeholder: type checker>, <placeholder: dependency checker>
 make test       # pytest --doctest-modules --cov --cov-report=term-missing
-make docs       # <docs tool> serve
-make <target>   # <project-specific target, e.g. regenerate a schema or diagram>
+make docs       # <placeholder: docs tool> serve
+make <target>   # <placeholder: project-specific target, e.g. regenerate a schema or diagram>
 make build      # build the release artefacts into dist/ and check them
 ```
 
@@ -126,44 +126,44 @@ Single test / narrower run:
 uv run pytest tests/<path>/test_<module>.py -k some_case
 ```
 
-<If a uv workspace:> run one package's own checks (e.g. what `make check` does per-package for deptry):
+<placeholder: If a uv workspace:> run one package's own checks (e.g. what `make check` does per-package for deptry):
 
 ```bash
 cd packages/<package> && uv run deptry src
 ```
 
-`tox.ini` runs the same pytest + type-check pass across Python <min>–<max>; `make check`/`make test` on
+`tox.ini` runs the same pytest + type-check pass across Python <placeholder: min>–<placeholder: max>; `make check`/`make test` on
 your local interpreter are what you want day to day.
 
 ## Architecture
 
-<Layout in one sentence: single package, or a uv workspace and how the packages depend on each other.>
+<placeholder: Layout in one sentence: single package, or a uv workspace and how the packages depend on each other.>
 
 ```
-<src/package/>     # <what lives here>
-<tests/>           # <how tests mirror the source layout>
+<placeholder: src/package/>     # <placeholder: what lives here>
+<placeholder: tests/>           # <placeholder: how tests mirror the source layout>
 ```
 
-**Names.** <Distribution vs import names, namespace packages, and any import rule agents must follow.>
+**Names.** <placeholder: Distribution vs import names, namespace packages, and any import rule agents must follow.>
 
-<Tooling config that depends on the layout: coverage, mypy, deptry.>
+<placeholder: Tooling config that depends on the layout: coverage, mypy, deptry.>
 
-### <Main flow or pipeline (entry point)>
+### <placeholder: Main flow or pipeline (entry point)>
 
-1. **<Step / component>**: <what it does and the one thing to know about it.>
-2. **<Step / component>**: <...>
+1. **<placeholder: Step / component>**: <placeholder: what it does and the one thing to know about it.>
+2. **<placeholder: Step / component>**: <placeholder: ...>
 
-### <Other major components>
+### <placeholder: Other major components>
 
-- **`<module>`**: <what it owns, and what not to reintroduce.>
+- **`<placeholder: module>`**: <placeholder: what it owns, and what not to reintroduce.>
 
 ### Config resolution
 
-<Where config lives, how defaults and overrides merge, and where each setting is documented.>
+<placeholder: Where config lives, how defaults and overrides merge, and where each setting is documented.>
 
-### <Subsystem, e.g. parsers, adapters, plugins>
+### <placeholder: Subsystem, e.g. parsers, adapters, plugins>
 
-<How it is structured, its public entry points, and how failures are handled.>
+<placeholder: How it is structured, its public entry points, and how failures are handled.>
 
 ## Conventions
 
@@ -182,14 +182,14 @@ Docs-only changes and questions don't need the full suite.
 Run the narrowest check that exercises what you changed, e.g.:
 ```bash
 uv run pytest tests/<path>/test_<module>.py -k <test_name>
-uv run <dependency checker> <source path>
+uv run <placeholder: dependency checker> <placeholder: source path>
 ```
 These are for fast iteration; they don't replace full verification.
 
 ### Before reporting complete: full verification
 
 ```bash
-make check   # uv lock --locked, pre-commit run -a, <type checker>, <dependency checker>
+make check   # uv lock --locked, pre-commit run -a, <placeholder: type checker>, <placeholder: dependency checker>
 make test    # pytest --doctest-modules with coverage
 ```
 
