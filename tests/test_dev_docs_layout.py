@@ -10,6 +10,11 @@ ROOT = Path(__file__).parent.parent
 DEV_DOCS = ROOT / "docs" / "development"
 SUBFOLDERS = ["requirements", "plan", "plan/archive", "rfcs", "adr", "architecture", "testing", "operations"]
 TEMPLATES = ["requirements/PRD-template.md", "rfcs/RFC-000-template.md", "adr/ADR-000-template.md"]
+# Fill-in text the project owner replaces once (see the clean-up list in README.md). Spelled in two parts so this
+# file doesn't match its own check.
+PLACEHOLDER = "<placeholder" + ":"
+# site/ and .cache/ are the docs build output and Zensical's build cache.
+SKIP_DIRS = {".git", ".venv", "site", ".cache", ".idea", ".mypy_cache", ".pytest_cache", ".ruff_cache", "__pycache__"}
 
 
 def test_dev_docs_index_readme_exists() -> None:
@@ -50,3 +55,21 @@ def test_hook_settings_register_guard_script() -> None:
     assert entry["matcher"] == "Write|Edit|MultiEdit"
     assert "guard_docs.py" in entry["hooks"][0]["command"]
     assert (ROOT / ".claude" / "hooks" / "guard_docs.py").is_file()
+
+
+@pytest.mark.skipif(
+    "## Template mode" in (ROOT / "AGENTS.md").read_text(encoding="utf-8"),
+    reason="the template itself keeps its placeholders",
+)
+def test_repo_has_no_unfilled_placeholders() -> None:
+    offenders = []
+    for path in ROOT.rglob("*"):
+        rel = path.relative_to(ROOT)
+        if not path.is_file() or SKIP_DIRS.intersection(rel.parts):
+            continue
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except UnicodeDecodeError:
+            continue  # binary file
+        offenders += [f"{rel.as_posix()}:{n}" for n, line in enumerate(lines, 1) if PLACEHOLDER in line]
+    assert offenders == [], "Fill in or delete these placeholders"

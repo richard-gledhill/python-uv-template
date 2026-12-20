@@ -132,7 +132,8 @@ Then clean up the template itself:
 
 1. Remove the `Private :: Do Not Upload` classifier from `pyproject.toml` if the package will be published to PyPI.
 2. Delete the "Template mode" notes in this README and `AGENTS.md`, and the `tests/template/` folder, which checks
-   this template's own wording. The `AGENTS.md` note also holds this template's own owner and repository.
+   this template's own wording. The `AGENTS.md` section also holds this template's own owner and repository, and the
+   rules that apply only while this repository is a template, such as recording RFC decisions in issues.
 3. Rename the package: rename its folder in `src/`, then replace the template's import name (with underscores) and
    distribution name (with hyphens) everywhere they appear, including `pyproject.toml`, `zensical.toml`,
    `docs/modules.md`, the tests and this README. Run `uv lock` to update `uv.lock`.
@@ -144,19 +145,22 @@ Then clean up the template itself:
     - `CONTRIBUTING.md`: the title and the issue and repository links.
     - `LICENSE`: the copyright holder.
     - `docs/how-to-use.md`: the GitHub links.
-5. Reset `CHANGELOG.md` to its header: delete everything from the first `##` heading down. The release workflow
-   regenerates it from your commits.
+5. Start the version history afresh: run `uv version 0.1.0` to reset `version` in `pyproject.toml` (and `uv.lock`),
+   and reset `CHANGELOG.md` to its header by deleting everything from the first `##` heading down. Your first
+   release is then `v0.1.0`, and the release workflow regenerates the changelog from your commits.
 6. Remove the Buy Me a Coffee link from the Contributing section of this README.
-7. In the "Tracking work" section of `AGENTS.md`, fill in `<owner>`, `<project number>` and `<repository>`, or
-   delete the section if you track work somewhere else (or just its GitHub Project part if no project is linked).
-8. Replace the rest of the `<placeholder>` text in `AGENTS.md`, `CONTEXT.md` and `docs/development/conventions.md`,
-   and the placeholder code in `src/` and `tests/`.
+7. In the "Tracking work" section of `AGENTS.md`, fill in the owner, project number and repository placeholders,
+   or delete the section if you track work somewhere else (or just its GitHub Project part if no project is linked).
+8. Replace the rest of the `<placeholder …>` text in `AGENTS.md`, `CONTEXT.md` and `docs/development/conventions.md`,
+   and the placeholder code in `src/` and `tests/`. Other `<...>` text, such as `<type>/<short-description>` or
+   `test_<subject>_<scenario>_<result>`, describes a format and stays. A test fails while any placeholder is left.
 9. Update `docs/how-to-use.md` for your project: add how to install and use its commands or public API, and
    change the rest to match your tooling.
-10. Check that nothing still names the template or its owner. This should print nothing:
+10. Check that nothing still names the template or its owner, links to the deleted "Template mode" section, or
+    waits to be filled in. This should print nothing:
 
     ```bash
-    git grep -n -i -e 'python[-_]uv[-_]template' -e 'gled[h]ill'
+    git grep -n -i -e 'python[-_]uv[-_]template' -e 'gled[h]ill' -e 'template[-]mode' -e '<placeholder[:]'
     ```
 
 ## Contributing
