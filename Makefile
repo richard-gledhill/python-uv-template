@@ -39,6 +39,10 @@ docs-test: ## Check only user pages are published, then that the site builds wit
 docs: ## Build and serve the documentation
 	@uv run zensical serve
 
+.PHONY: init
+init: ## Turn this copy of the template into your project; asks for any value not given in ARGS
+	@uv run --no-project python init_project.py $(ARGS)
+
 .PHONY: help
 help:
 	@uv run python -c "import re; \
