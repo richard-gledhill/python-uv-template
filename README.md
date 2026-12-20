@@ -110,60 +110,16 @@ Requirements, setup, the day-to-day `make` commands, testing and releasing are i
 
 ## Using this template
 
-Create a repository from this template on GitHub with **Use this template → Create a new repository**, then clone
-it. The new repository gets the workflows but not the GitHub settings they rely on. Set these up once, in the new
-repository's settings:
+Create a repository from this template on GitHub (**Use this template → Create a new repository**) and clone it.
+Then, from its root, run the init script with your project's name, your name and your GitHub user:
 
-1. **Ruleset** (Settings → Rules → Rulesets → New branch ruleset), targeting the default branch:
-    - Restrict deletions, block force pushes, and require a pull request before merging.
-    - Require the status check `ci-ok` only. It passes when every other job in `main.yml` passed or was skipped, so
-      renaming a job or changing the Python matrix needs no ruleset change. Leave `check-branch-name` out; it is
-      advisory.
-    - Leave "Require branches to be up to date before merging" off. With it on, each merged Dependabot pull request
-      puts the others out of date, and each needs a rebase and a full CI run before it can merge. CI runs again on
-      every push to `main`, so a clash between two merged changes still shows up straight away.
-    - Leave the bypass list empty, or set any bypass to "For pull requests only".
-2. **GitHub Pages** (Settings → Pages): set Source to **GitHub Actions**, or the docs deploy on release fails.
-3. **Actions** (Settings → Actions → General): keep "Require approval for first-time contributors" on, and review any
-   `.github/` change by hand. A pull request runs its own copy of the workflow, so it can change what `changes` and
-   `ci-ok` check.
-4. **Optional** (Settings → General → Pull Requests): turn on "Allow auto-merge", so a pull request merges by itself
-   once its required checks pass.
+```bash
+uv run --no-project python init_project.py my-project --author "Jane Doe" --owner janedoe
+```
 
-Then clean up the template itself:
-
-1. Remove the `Private :: Do Not Upload` classifier from `pyproject.toml` if the package will be published to PyPI.
-2. Delete the "Template mode" notes in this README and `AGENTS.md`, and the `tests/template/` folder, which checks
-   this template's own wording. The `AGENTS.md` section also holds this template's own owner and repository, and the
-   rules that apply only while this repository is a template, such as recording RFC decisions in issues.
-3. Rename the package: rename its folder in `src/`, then replace the template's import name (with underscores) and
-   distribution name (with hyphens) everywhere they appear, including `pyproject.toml`, `zensical.toml`,
-   `docs/modules.md`, the tests and this README. Run `uv lock` to update `uv.lock`.
-4. Replace the template's owner, name and URLs with your own:
-    - `pyproject.toml`: `authors` and `[project.urls]`.
-    - `zensical.toml`: `site_name`, `site_author`, `repo_url`, `site_url`, `repo_name`, `copyright` and
-      `extra.social`.
-    - This README: the title, badges, links and the project structure tree.
-    - `CONTRIBUTING.md`: the title and the issue and repository links.
-    - `LICENSE`: the copyright holder.
-    - `docs/how-to-use.md`: the GitHub links.
-5. Start the version history afresh: run `uv version 0.1.0` to reset `version` in `pyproject.toml` (and `uv.lock`),
-   and reset `CHANGELOG.md` to its header by deleting everything from the first `##` heading down. Your first
-   release is then `v0.1.0`, and the release workflow regenerates the changelog from your commits.
-6. Remove the Buy Me a Coffee link from the Contributing section of this README.
-7. In the "Tracking work" section of `AGENTS.md`, fill in the owner, project number and repository placeholders,
-   or delete the section if you track work somewhere else (or just its GitHub Project part if no project is linked).
-8. Replace the rest of the `<placeholder …>` text in `AGENTS.md`, `CONTEXT.md` and `docs/development/conventions.md`,
-   and the placeholder code in `src/` and `tests/`. Other `<...>` text, such as `<type>/<short-description>` or
-   `test_<subject>_<scenario>_<result>`, describes a format and stays. A test fails while any placeholder is left.
-9. Update `docs/how-to-use.md` for your project: add how to install and use its commands or public API, and
-   change the rest to match your tooling.
-10. Check that nothing still names the template or its owner, links to the deleted "Template mode" section, or
-    waits to be filled in. This should print nothing:
-
-    ```bash
-    git grep -n -i -e 'python[-_]uv[-_]template' -e 'gled[h]ill' -e 'template[-]mode' -e '<placeholder[:]'
-    ```
+It turns the copy into your project and lists what is left to do. Follow
+[Using this template](https://richard-gledhill.github.io/python-uv-template/how-to-use/#using-this-template) in the
+How to use guide to finish setting it up.
 
 ## Contributing
 
