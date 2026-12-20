@@ -45,7 +45,8 @@ ___
   lock runner.
 - `make test` runs doctests with branch coverage reported in the terminal, and fails if coverage is under 90%
   (`fail_under` in `pyproject.toml`). CI and tox run the same command.
-- Tests for the development docs layout and the Claude Code hook.
+- Tests for the development docs layout and the Claude Code hook, and a check, run by `make docs-test`, that fails
+  when a Markdown file under `docs/` would be published without being in the nav.
 
 **CI and releases**
 - GitHub Actions workflows for checks, tests, docs and releases. `main.yml` runs on every change and ends in a `ci-ok`

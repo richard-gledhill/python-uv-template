@@ -69,7 +69,7 @@ To run the tests across every supported Python version (3.12 to 3.15), run `uv r
 
 ```bash
 make docs        # build and serve the site at http://localhost:8000
-make docs-test   # check the site builds without warnings or errors
+make docs-test   # check only user pages are published, and the site builds without warnings or errors
 ```
 
 Pages live in `docs/` and are listed in the `nav` of `zensical.toml`. Everything under `docs/development/` stays out of
@@ -106,7 +106,7 @@ Run `make` with no arguments to list them.
 | `make check` | Check the lock file, run the pre-commit hooks, mypy and deptry. |
 | `make test` | Run pytest, including doctests, with a coverage report. |
 | `make docs` | Build and serve the documentation locally. |
-| `make docs-test` | Build the documentation in strict mode, failing on any warning. |
+| `make docs-test` | Fail if a Markdown file under `docs/` would be published without being in the nav (`tests/docs/`), then build the documentation in strict mode, failing on any warning. |
 | `make build` | Build the sdist and wheel into `dist/`. |
 | `make clean-build` | Delete `dist/`. |
 
