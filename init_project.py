@@ -94,7 +94,7 @@ Still to do by hand:
   2. Update docs/how-to-use.md for your project.
   3. Run make install, make check, make test and make docs-test.
   4. Review the changes (git status, git diff), commit them all and push.
-  5. Set up the GitHub repository settings: see "Setting up the GitHub repository" in docs/how-to-use.md.
+  5. Set up the GitHub repository settings: see "Set up the GitHub repository" in docs/how-to-use.md.
 """
 
 
@@ -138,9 +138,8 @@ def initialise(root: Path, name: str, author: str, owner: str, *, email: str | N
     _edit_pyproject(root / "pyproject.toml", author, email, publish=publish)
     _edit_zensical(root / "zensical.toml", author, owner)
     _edit_agents(root / "AGENTS.md", name, owner)
-    _remove_section(root / "docs" / "how-to-use.md", "## Using this template")
+    _remove_section(root / "docs" / "how-to-use.md", "## Start a new project from the template")
     _sub(root / "docs" / "how-to-use.md", r"^\| `make init` \|.*\n", "", flags=re.MULTILINE)
-    _edit(root / "docs" / "how-to-use.md", " For new projects it can be used as a template and modified to suit.", "")
     year = datetime.datetime.now(tz=datetime.UTC).year
     _sub(root / "LICENSE", r"Copyright \(c\) \d{4} .*", f"Copyright (c) {year} {author}")
     changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")

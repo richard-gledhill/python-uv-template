@@ -118,8 +118,8 @@ uv run --no-project python init_project.py my-project --author "Jane Doe" --owne
 ```
 
 It turns the copy into your project and lists what is left to do. Follow
-[Using this template](https://richard-gledhill.github.io/python-uv-template/how-to-use/#using-this-template) in the
-How to use guide to finish setting it up.
+[Start a new project from the template](https://richard-gledhill.github.io/python-uv-template/how-to-use/#start-a-new-project-from-the-template)
+in the How to use guide to finish setting it up.
 
 ## Contributing
 

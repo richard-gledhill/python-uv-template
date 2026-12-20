@@ -102,10 +102,11 @@ def test_init_removes_template_only_parts(initialised: Path) -> None:
     assert "## Template mode" not in agents
     assert "This repository is tied only to the `my-project` project." in agents
     how_to_use = (initialised / "docs" / "how-to-use.md").read_text(encoding="utf-8")
-    assert "## Using this template" not in how_to_use
-    assert "#using-this-template" not in how_to_use
+    assert "## Start a new project from the template" not in how_to_use
+    assert "#start-a-new-project-from-the-template" not in how_to_use
+    assert "init_project" not in how_to_use
     assert not how_to_use.endswith("\n\n")
-    assert "### Setting up the GitHub repository" in how_to_use
+    assert "## Set up the GitHub repository" in how_to_use
     assert (initialised / "CHANGELOG.md").read_text(encoding="utf-8").count("## ") == 0
 
 
