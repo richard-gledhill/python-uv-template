@@ -31,7 +31,8 @@ clean-build: ## Clean build artifacts
 	@uv run python -c "import shutil; import os; shutil.rmtree('dist') if os.path.exists('dist') else None"
 
 .PHONY: docs-test
-docs-test: ## Test if documentation can be built without warnings or errors
+docs-test: ## Check only user pages are published, then that the site builds without warnings or errors
+	@uv run pytest tests/docs -q -p no:cacheprovider
 	@uv run zensical build --clean --strict
 
 .PHONY: docs

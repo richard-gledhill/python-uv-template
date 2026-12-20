@@ -60,7 +60,8 @@ These paths override any default paths in skills or commands:
   the ADR and the RFC both ways.
 - Never write development docs into the published docs content under `docs/` outside `development/`
 - You may edit and add the published docs pages (user-facing docs under `docs/`, outside `development/`) and
-  `zensical.toml` when a change needs it. Add new pages to its `nav` and run `make docs-test` to check the site still builds.
+  `zensical.toml` when a change needs it. Add new pages to its `nav` and run `make docs-test` to check the site still builds:
+  it fails on a page under `docs/` that isn't in the nav, as such a page would be published.
 - A hook enforces the development paths and protects `conventions.md` and `constraints.md` (and existing files in
   any directory listed in `protected_dirs`, empty by default). Its redirects and protected directories are set in
   `.claude/hooks/guard_docs.toml`, with a preset per agent skill set: see
