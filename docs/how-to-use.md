@@ -136,5 +136,6 @@ The project ships rules and guard rails for AI coding agents such as Claude Code
 - The guard hook, `.claude/hooks/guard_docs.py`, runs before each Claude Code file write (it is registered in
   `.claude/settings.json`). It blocks a spec, plan or task list written outside `docs/development/` and tells the
   agent where it belongs, and it blocks agent edits to `conventions.md` and `constraints.md`, so only you change them.
-  List a directory in its `PROTECTED_DIRS` to protect that directory's existing files too. It doesn't see edits made
+  Its redirects are set in `.claude/hooks/guard_docs.toml`, with a preset for each supported agent skill set; list a
+  directory in its `protected_dirs` to protect that directory's existing files too. It doesn't see edits made
   through shell commands.

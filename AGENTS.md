@@ -62,7 +62,9 @@ These paths override any default paths in skills or commands:
 - You may edit and add the published docs pages (user-facing docs under `docs/`, outside `development/`) and
   `zensical.toml` when a change needs it. Add new pages to its `nav` and run `make docs-test` to check the site still builds.
 - A hook enforces the development paths and protects `conventions.md` and `constraints.md` (and existing files in
-  any directory listed in its `PROTECTED_DIRS`, empty by default). If a write is blocked,
+  any directory listed in `protected_dirs`, empty by default). Its redirects and protected directories are set in
+  `.claude/hooks/guard_docs.toml`, with a preset per agent skill set: see
+  [docs/development/agent-skill-sets.md](docs/development/agent-skill-sets.md). If a write is blocked,
   follow the redirect in the hook's message, or ask the user if the file is protected.
 - ID formats: see "Abbreviations and IDs" in docs/development/README.md. Use only the prefixes listed there; add a new prefix to its IDs table before using it.
 

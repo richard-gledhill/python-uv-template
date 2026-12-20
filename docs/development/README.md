@@ -15,6 +15,7 @@ documentation site, so nothing in it is published. Anything users should read be
 | [`architecture/`](architecture/README.md) | Overview, diagrams, data model. |
 | [`testing/`](testing/README.md) | Test strategy and plans. |
 | [`operations/`](operations/README.md) | Runbooks, rollback plans, postmortems. |
+| [`agent-skill-sets.md`](agent-skill-sets.md) | How to switch the layout and the guard hook to another agent skill set. |
 
 `requirements/`, `rfcs/` and `adr/` each hold a template to copy when starting a new document, named after
 its document type: `PRD-template.md`, `RFC-000-template.md` and `ADR-000-template.md`. RFCs and ADRs are numbered,
@@ -86,7 +87,7 @@ Use these only if the project needs them.
    or as a tracker item if the project uses tracker mode (see [`rfcs/`](rfcs/README.md)).
 3. **ADR**: a decided RFC, or any decision that outlives the work, is recorded in `adr/` and linked both ways with
    its RFC file or tracker item.
-4. **Plan**: write `plan/SPEC.md` (the `/spec` workflow creates it), linking its requirement, then `plan.md` and
+4. **Plan**: write `plan/SPEC.md` (your spec workflow, e.g. Addy Osmani's `/spec`, creates it), linking its requirement, then `plan.md` and
    `todo.md`. Build against them.
 5. **Archive**: when the work ships, move the spec, plan and todo together into `plan/archive/YYYY-MM-<feature>/` and
    set the requirement's status to `Done`. Start the next piece of work with a fresh `SPEC.md`.
