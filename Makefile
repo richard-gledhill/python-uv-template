@@ -40,7 +40,7 @@ docs: ## Build and serve the documentation
 	@uv run zensical serve
 
 .PHONY: init
-init: ## Turn this copy of the template into your project: make init ARGS='my-project --author "Jane Doe" --owner janedoe'
+init: ## Turn this copy of the template into your project; asks for any value not given in ARGS
 	@uv run --no-project python init_project.py $(ARGS)
 
 .PHONY: help

@@ -111,7 +111,13 @@ Requirements, setup, the day-to-day `make` commands, testing and releasing are i
 ## Using this template
 
 Create a repository from this template on GitHub (**Use this template → Create a new repository**) and clone it.
-Then, from its root, run the init script with your project's name, your name and your GitHub user:
+Then, from its root, run the init script and answer its questions:
+
+```bash
+uv run --no-project python init_project.py
+```
+
+Or give every value on the command line, and it asks nothing:
 
 ```bash
 uv run --no-project python init_project.py my-project --author "Jane Doe" --owner janedoe

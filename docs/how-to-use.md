@@ -25,21 +25,33 @@ it and change into it.
 
 ### 2. Run the init script
 
-With a clean working tree, run the script with your project's name, your name and your GitHub user or organisation:
+With a clean working tree, run the script in one of two ways.
+
+**Answer its questions.** Run it with no options:
+
+```bash
+uv run --no-project python init_project.py
+```
+
+or `make init`. It asks for each value in the table below, suggesting a default in `[brackets]`: press Enter to
+accept it. It then shows what it will do and asks before changing anything.
+
+**Give every value on the command line**, for example in a script. It asks nothing:
 
 ```bash
 uv run --no-project python init_project.py my-project --author "Jane Doe" --owner janedoe
 ```
 
-With `make`, run `make init ARGS='my-project --author "Jane Doe" --owner janedoe'` instead. The options are:
+or `make init ARGS='my-project --author "Jane Doe" --owner janedoe'`. Without a terminal, it stops if the name,
+`--author` or `--owner` is missing. You can also give some values and be asked for the rest.
 
-| Option | What it sets |
-|---|---|
-| `my-project` | The project, repository and distribution name. The package is `my_project`. |
-| `--author` | The author in `pyproject.toml`, the docs site and `LICENSE`. |
-| `--owner` | The GitHub user or organisation, for the repository, badge and docs URLs. |
-| `--email` | Optional: the author's email in `pyproject.toml`. |
-| `--publish` | Optional: remove the `Private :: Do Not Upload` classifier, if the package will go to PyPI. |
+| Option | What it sets | Default when asked |
+|---|---|---|
+| `my-project` | The project, repository and distribution name. The package is `my_project`. | The repository name in the `origin` remote, or the folder name |
+| `--author` | The author in `pyproject.toml`, the docs site and `LICENSE`. | Your Git `user.name` |
+| `--owner` | The GitHub user or organisation, for the repository, badge and docs URLs. | The owner in the `origin` remote |
+| `--email` | Optional: the author's email in `pyproject.toml`. | None, so no email is added |
+| `--publish` | Optional: remove the `Private :: Do Not Upload` classifier, if the package will go to PyPI. | No |
 
 The script refuses to run outside a Git repository, with uncommitted changes, or a second time. If it stops partway,
 `git restore . && git clean -fd` undoes it.

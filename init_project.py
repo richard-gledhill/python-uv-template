@@ -1,6 +1,8 @@
 """Turn a fresh copy of python-uv-template into your own project.
 
-Run it once, from the root of a clean clone of a repository made from the template:
+Run it once, from the root of a clean clone of a repository made from the template, with `make init` or
+`uv run --no-project python init_project.py`. It asks for each value, suggesting a default from the Git remote and
+config. To run it without questions, give them all on the command line:
 
     uv run --no-project python init_project.py my-project --author "Jane Doe" --owner janedoe [--email ADDRESS]
         [--publish]
@@ -20,6 +22,7 @@ import re
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -103,14 +106,34 @@ class InitError(Exception):
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = _parse_args(argv)
+    parser = _parser()
+    args = parser.parse_args(argv)
+    missing = [
+        label for label, value in (("name", args.name), ("--author", args.author), ("--owner", args.owner)) if not value
+    ]
+    if missing and not _interactive():
+        parser.error(
+            f"the following arguments are required: {', '.join(missing)} (or run it in a terminal to be asked for them)"
+        )
     try:
-        _check_can_run(ROOT, args.name, args.owner)
+        # Check the repository first, so nobody answers the questions only to be refused.
+        _check_repo(ROOT)
+        if missing and not _ask(args, ROOT):
+            print("Nothing changed.")
+            return 1
+        _check_names(args.name, args.owner)
     except InitError as error:
         print(f"init_project.py: {error}", file=sys.stderr)
         return 1
+    except EOFError:
+        # Windows reports NUL as a terminal, so input can end without anyone to answer.
+        print(f"\ninit_project.py: no answers to read: give {', '.join(missing)} on the command line.", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("\nNothing changed.")
+        return 1
     try:
-        initialise(ROOT, args.name, args.author, args.owner, email=args.email, publish=args.publish)
+        initialise(ROOT, args.name, args.author, args.owner, email=args.email, publish=bool(args.publish))
     except InitError as error:
         print(
             f"init_project.py: {error}\nUndo the partial changes with: git restore . && git clean -fd", file=sys.stderr
@@ -151,23 +174,100 @@ def initialise(root: Path, name: str, author: str, owner: str, *, email: str | N
     _uv_lock(root)
 
 
-def _parse_args(argv: list[str] | None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Turn a fresh copy of python-uv-template into your own project.")
-    parser.add_argument("name", help="the project and repository name, e.g. my-project (the package is my_project)")
-    parser.add_argument("--author", required=True, help='your name, e.g. "Jane Doe"')
-    parser.add_argument("--owner", required=True, help="the GitHub user or organisation that owns the repository")
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Turn a fresh copy of python-uv-template into your own project. Asks for any value not given."
+    )
+    parser.add_argument(
+        "name", nargs="?", help="the project and repository name, e.g. my-project (the package is my_project)"
+    )
+    parser.add_argument("--author", help='your name, e.g. "Jane Doe"')
+    parser.add_argument("--owner", help="the GitHub user or organisation that owns the repository")
     parser.add_argument("--email", help="your email address for pyproject.toml (optional)")
-    parser.add_argument("--publish", action="store_true", help="remove the classifier that blocks uploads to PyPI")
-    return parser.parse_args(argv)
+    parser.add_argument(
+        "--publish", action="store_const", const=True, help="remove the classifier that blocks uploads to PyPI"
+    )
+    return parser
 
 
-def _check_can_run(root: Path, name: str, owner: str) -> None:
+def _interactive() -> bool:
+    return sys.stdin.isatty()
+
+
+def _ask(args: argparse.Namespace, root: Path) -> bool:
+    """Ask for each value not given on the command line, then confirm. False if the user doesn't go ahead."""
+    print("Set up this copy of the template as your project. Press Enter to accept the default in [brackets].\n")
+    remote_owner, remote_name = _remote(root)
+    if not args.name:
+        args.name = _prompt(
+            "Project name (lowercase, hyphens)",
+            _as_name(remote_name) or _as_name(root.name),
+            lambda value: bool(NAME_PATTERN.match(value)),
+            "Use lowercase letters, digits and single hyphens, e.g. my-project.",
+        )
+    if not args.author:
+        args.author = _prompt("Author", _git(root, "config", "user.name", check=False), bool, "Enter a name.")
+    if not args.owner:
+        args.owner = _prompt(
+            "GitHub user or organisation",
+            remote_owner,
+            lambda value: bool(OWNER_PATTERN.match(value)),
+            "Use letters, digits and hyphens, as in a GitHub URL.",
+        )
+    if args.email is None:
+        args.email = input("Email for pyproject.toml (optional, Enter to leave out): ").strip() or None
+    if args.publish is None:
+        args.publish = _yes("Will the package be published to PyPI?", default=False)
+    print(
+        f"\n  name:    {args.name} (package {args.name.replace('-', '_')})\n  author:  {args.author}\n"
+        f"  owner:   {args.owner}\n  email:   {args.email or '(none)'}\n  publish: {'yes' if args.publish else 'no'}\n"
+    )
+    return _yes("Go ahead?", default=True)
+
+
+def _prompt(question: str, default: str | None, valid: Callable[[str], bool], hint: str) -> str:
+    while True:
+        answer = input(f"{question}{f' [{default}]' if default else ''}: ").strip() or (default or "")
+        if answer and valid(answer):
+            return answer
+        print(f"  {hint}")
+
+
+def _yes(question: str, *, default: bool) -> bool:
+    while True:
+        answer = input(f"{question} [{'Y/n' if default else 'y/N'}]: ").strip().lower()
+        if not answer:
+            return default
+        if answer in {"y", "yes", "n", "no"}:
+            return answer.startswith("y")
+        print("  Answer y or n.")
+
+
+def _remote(root: Path) -> tuple[str | None, str | None]:
+    """The owner and repository name in the `origin` remote's GitHub URL, if there is one."""
+    url = _git(root, "remote", "get-url", "origin", check=False)
+    found = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$", url)
+    return (found.group(1), found.group(2)) if found else (None, None)
+
+
+def _as_name(text: str | None) -> str | None:
+    """`text` as a valid project name (my_Project -> my-project), or None if it can't be one."""
+    if not text:
+        return None
+    name = re.sub(r"[-_. ]+", "-", text.lower()).strip("-")
+    return name if NAME_PATTERN.match(name) else None
+
+
+def _check_names(name: str, owner: str) -> None:
     if not NAME_PATTERN.match(name):
         msg = f"{name!r} isn't a valid name: use lowercase letters, digits and single hyphens, e.g. my-project."
         raise InitError(msg)
     if not OWNER_PATTERN.match(owner):
         msg = f"{owner!r} isn't a valid GitHub user or organisation name."
         raise InitError(msg)
+
+
+def _check_repo(root: Path) -> None:
     agents = root / "AGENTS.md"
     if not agents.is_file() or "## Template mode" not in agents.read_text(encoding="utf-8"):
         msg = "this project is already initialised: AGENTS.md has no Template mode section."

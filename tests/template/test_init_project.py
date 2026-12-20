@@ -54,6 +54,20 @@ def load_script(root: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     return module
 
 
+def answer_with(module: ModuleType, monkeypatch: pytest.MonkeyPatch, *answers: str) -> list[str]:
+    """Run `module` as if in a terminal, typing `answers` in turn; returns the questions it asked."""
+    asked: list[str] = []
+    replies = iter(answers)
+
+    def fake_input(question: str) -> str:
+        asked.append(question)
+        return next(replies)
+
+    monkeypatch.setattr(module, "_interactive", lambda: True)
+    monkeypatch.setattr("builtins.input", fake_input)
+    return asked
+
+
 def run_init(root: Path, monkeypatch: pytest.MonkeyPatch, *args: str) -> int:
     return load_script(root, monkeypatch).main([*ARGS, *args])
 
@@ -145,6 +159,82 @@ def test_init_already_initialised_refused(tmp_path: Path, monkeypatch: pytest.Mo
 def test_init_invalid_name_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str) -> None:
     root = copy_template(tmp_path)
     assert load_script(root, monkeypatch).main([name, *ARGS[1:]]) == 1
+
+
+# endregion
+
+
+# region Prompts
+def test_init_prompts_defaults_from_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = copy_template(tmp_path)
+    git(root, "remote", "add", "origin", "git@github.com:janedoe/My_Project.git")
+    git(root, "config", "user.name", "Jane Doe")
+    script = load_script(root, monkeypatch)
+    # Enter accepts each default: name, author, owner, no email, not published, go ahead.
+    asked = answer_with(script, monkeypatch, "", "", "", "", "", "")
+    assert script.main([]) == 0
+    assert asked[0] == "Project name (lowercase, hyphens) [my-project]: "
+    assert asked[1] == "Author [Jane Doe]: "
+    assert asked[2] == "GitHub user or organisation [janedoe]: "
+    pyproject = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert pyproject["name"] == "my-project"
+    assert pyproject["authors"] == [{"name": "Jane Doe"}]
+    assert "Private :: Do Not Upload" in pyproject["classifiers"]
+
+
+def test_init_prompts_only_missing_values(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = copy_template(tmp_path)
+    script = load_script(root, monkeypatch)
+    # An invalid name is asked again; email and publish are asked because they weren't given.
+    asked = answer_with(script, monkeypatch, "My Project!", "my-project", "jane@example.com", "y", "y")
+    assert script.main(["--author", "Jane Doe", "--owner", "janedoe"]) == 0
+    assert [q.split(" [")[0].split(":")[0] for q in asked] == [
+        "Project name (lowercase, hyphens)",
+        "Project name (lowercase, hyphens)",
+        "Email for pyproject.toml (optional, Enter to leave out)",
+        "Will the package be published to PyPI?",
+        "Go ahead?",
+    ]
+    pyproject = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert pyproject["authors"] == [{"name": "Jane Doe", "email": "jane@example.com"}]
+    assert "Private :: Do Not Upload" not in pyproject["classifiers"]
+
+
+def test_init_prompts_declined_changes_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = copy_template(tmp_path)
+    script = load_script(root, monkeypatch)
+    answer_with(script, monkeypatch, "my-project", "Jane Doe", "janedoe", "", "", "n")
+    assert script.main([]) == 1
+    assert git(root, "status", "--porcelain") == ""
+
+
+def test_init_prompts_after_repo_checks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = copy_template(tmp_path)
+    (root / "notes.txt").write_text("x", encoding="utf-8")
+    script = load_script(root, monkeypatch)
+    asked = answer_with(script, monkeypatch)
+    assert script.main([]) == 1
+    assert asked == []
+
+
+def test_init_missing_values_without_terminal_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = copy_template(tmp_path)
+    script = load_script(root, monkeypatch)
+    monkeypatch.setattr(script, "_interactive", lambda: False)
+    with pytest.raises(SystemExit) as exit_info:
+        script.main(["my-project"])
+    assert exit_info.value.code == 2
+    assert git(root, "status", "--porcelain") == ""
+
+
+def test_init_prompts_input_ends_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = copy_template(tmp_path)
+    script = load_script(root, monkeypatch)
+    # Windows reports NUL as a terminal, so input() can hit end of file at once.
+    monkeypatch.setattr(script, "_interactive", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda _question: (_ for _ in ()).throw(EOFError))
+    assert script.main(["my-project"]) == 1
+    assert git(root, "status", "--porcelain") == ""
 
 
 # endregion
