@@ -74,8 +74,9 @@ ___
 **AI coding agents**
 - `AGENTS.md`, `CONTEXT.md` and `CLAUDE.md` templates, with `CLAUDE.md` importing `AGENTS.md`.
 - A Claude Code hook (`.claude/hooks/guard_docs.py`) that keeps specs, plans and task lists under `docs/development/`
-  and blocks agent edits to `conventions.md` and `constraints.md`. Existing files in other directories can be
-  protected too by listing them in its `PROTECTED_DIRS` (empty by default). Claude Code entries are in `.gitignore`.
+  and blocks agent edits to `conventions.md` and `constraints.md`. Its redirects, and any other directories whose
+  existing files it protects, are set in `.claude/hooks/guard_docs.toml`, with presets for Addy Osmani's, Matt
+  Pocock's and Google's Elephant-Goldfish agent skills. Claude Code entries are in `.gitignore`.
 
 ## Getting started
 

@@ -1,4 +1,3 @@
-import ast
 import io
 import json
 import os
@@ -6,6 +5,7 @@ import runpy
 import shutil
 import subprocess
 import sys
+import tomllib
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,6 +15,21 @@ import pytest
 
 ROOT = Path(__file__).parent.parent
 HOOK = ROOT / ".claude" / "hooks" / "guard_docs.py"
+CONFIG = HOOK.with_name("guard_docs.toml")
+# The behaviour tests run the hook with this config, the addy-osmani preset, so they don't change when a project
+# picks another preset in guard_docs.toml.
+TEST_CONFIG = """
+protected_dirs = []
+redirects."spec.md" = "docs/development/plan/SPEC.md"
+redirects."docs/development/spec.md" = "docs/development/plan/SPEC.md"
+redirects."plan.md" = "docs/development/plan/plan.md"
+redirects."tasks/plan.md" = "docs/development/plan/plan.md"
+redirects."todo.md" = "docs/development/plan/todo.md"
+redirects."tasks/todo.md" = "docs/development/plan/todo.md"
+redirects."Constraints.md" = "docs/development/constraints.md"
+prefix_redirects."tasks/" = "docs/development/plan/"
+prefix_redirects."docs/development/tasks/" = "docs/development/plan/"
+"""
 
 
 # region Test helpers
@@ -28,19 +43,39 @@ HookRunner = Callable[[str | None], HookResult]
 
 
 class StdinRunner(Protocol):
-    def __call__(self, stdin: str, hook: Path = HOOK) -> HookResult: ...
+    def __call__(self, stdin: str, hook: Path | None = None) -> HookResult: ...
+
+
+def hook_with_config(directory: Path, config: str | None) -> Path:
+    """A copy of the hook in `directory`, with `config` as its guard_docs.toml (none when None)."""
+    copy = directory / HOOK.name
+    shutil.copy(HOOK, copy)
+    if config is not None:
+        (directory / CONFIG.name).write_text(config, encoding="utf-8")
+    return copy
 
 
 @pytest.fixture
-def run_hook_stdin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> StdinRunner:
-    """Run the hook script in-process the way Claude Code does: text on stdin, exit code and stderr out."""
+def test_hook(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The hook, set up with TEST_CONFIG."""
+    return hook_with_config(tmp_path_factory.mktemp("hook"), TEST_CONFIG)
 
-    def _run(stdin: str, hook: Path = HOOK) -> HookResult:
+
+@pytest.fixture
+def run_hook_stdin(
+    tmp_path: Path, test_hook: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> StdinRunner:
+    """Run the hook script in-process the way Claude Code does: text on stdin, exit code and stderr out.
+
+    It runs `hook`, or by default the hook with TEST_CONFIG, with `tmp_path` as the project.
+    """
+
+    def _run(stdin: str, hook: Path | None = None) -> HookResult:
         monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
         monkeypatch.setattr(sys, "stdin", io.StringIO(stdin))
         code = 0
         try:
-            runpy.run_path(str(hook), run_name="__main__")
+            runpy.run_path(str(hook or test_hook), run_name="__main__")
         except SystemExit as exit_:
             code = exit_.code if isinstance(exit_.code, int) else 0
         return HookResult(returncode=code, stderr=capsys.readouterr().err)
@@ -72,24 +107,10 @@ def make_protected_files(root: Path) -> None:
         (root / "docs" / "development" / name).write_text("x", encoding="utf-8")
 
 
-def configured_protected_dirs() -> tuple[str, ...]:
-    """The hook's PROTECTED_DIRS, so the tests still pass in a project that lists directories in it."""
-    for node in ast.parse(HOOK.read_text(encoding="utf-8")).body:
-        if isinstance(node, ast.AnnAssign | ast.Assign):
-            targets = [node.target] if isinstance(node, ast.AnnAssign) else node.targets
-            if any(isinstance(t, ast.Name) and t.id == "PROTECTED_DIRS" for t in targets) and node.value:
-                return tuple(ast.literal_eval(node.value))
-    msg = f"PROTECTED_DIRS not found in {HOOK}"
-    raise AssertionError(msg)
-
-
-def hook_with_protected_dirs(directory: Path, protected_dirs: tuple[str, ...]) -> Path:
-    """A copy of the hook in `directory` with PROTECTED_DIRS set to `protected_dirs`."""
-    source = HOOK.read_text(encoding="utf-8")
-    line = next(line for line in source.splitlines() if line.startswith("PROTECTED_DIRS"))
-    copy = directory / HOOK.name
-    copy.write_text(source.replace(line, f"PROTECTED_DIRS: tuple[str, ...] = {protected_dirs!r}"), encoding="utf-8")
-    return copy
+def uncomment_presets(config: str) -> str:
+    """`config` with every commented-out setting line turned on, so all presets load at once."""
+    settings = ("# redirects.", "# prefix_redirects.")
+    return "\n".join(line[2:] if line.startswith(settings) else line for line in config.splitlines())
 
 
 # endregion
@@ -145,21 +166,18 @@ def test_guard_missing_protected_file_creation_passes(tmp_path: Path, rel_path: 
     "rel_path",
     ["docs/development/requirements/auth-flow-prd.md", "docs/development/requirements/archive/old-prd.md"],
 )
-def test_guard_existing_requirements_file_follows_protected_dirs(
-    tmp_path: Path, rel_path: str, run_hook: HookRunner
-) -> None:
-    # PROTECTED_DIRS is empty in the template; a project may list requirements/ in it.
+def test_guard_existing_file_outside_protected_dirs_passes(tmp_path: Path, rel_path: str, run_hook: HookRunner) -> None:
     existing = tmp_path / rel_path
     existing.parent.mkdir(parents=True)
     existing.write_text("Status: Draft", encoding="utf-8")
-    expected = 2 if rel_path.startswith(configured_protected_dirs()) else 0
-    assert run_hook(str(existing)).returncode == expected
+    assert run_hook(str(existing)).returncode == 0
 
 
 def test_guard_protected_dirs_existing_file_blocked(
     tmp_path: Path, tmp_path_factory: pytest.TempPathFactory, run_hook_stdin: StdinRunner
 ) -> None:
-    hook = hook_with_protected_dirs(tmp_path_factory.mktemp("hook"), ("docs/development/requirements/",))
+    config = 'protected_dirs = ["Docs/Development/Requirements/"]'
+    hook = hook_with_config(tmp_path_factory.mktemp("hook"), config)
     rel_path = "docs/development/requirements/auth-flow-prd.md"
     (tmp_path / rel_path).parent.mkdir(parents=True)
     (tmp_path / rel_path).write_text("Status: Draft", encoding="utf-8")
@@ -171,7 +189,7 @@ def test_guard_protected_dirs_existing_file_blocked(
 def test_guard_protected_dirs_new_file_passes(
     tmp_path: Path, tmp_path_factory: pytest.TempPathFactory, run_hook_stdin: StdinRunner
 ) -> None:
-    hook = hook_with_protected_dirs(tmp_path_factory.mktemp("hook"), ("docs/development/requirements/",))
+    hook = hook_with_config(tmp_path_factory.mktemp("hook"), 'protected_dirs = ["docs/development/requirements/"]')
     (tmp_path / "docs" / "development" / "requirements").mkdir(parents=True)
     payload = write_payload(tmp_path, "docs/development/requirements/new-prd.md")
     assert run_hook_stdin(payload, hook=hook).returncode == 0
@@ -237,6 +255,43 @@ def test_guard_windows_mixed_case_paths_match(
     assert run_hook(f"{mixed_root}\\{rel_path}").returncode == expected
 
 
+# region Config
+@pytest.mark.parametrize(
+    ("config", "cause"),
+    [
+        (None, "guard_docs.toml"),
+        ("redirects = [", "guard_docs.toml"),
+        ("redirects = []", "guard_docs.toml"),
+        ("protected_dirs = [3]", "guard_docs.toml"),
+    ],
+)
+def test_guard_unreadable_config_blocked(
+    tmp_path_factory: pytest.TempPathFactory, config: str | None, cause: str, run_hook_stdin: StdinRunner
+) -> None:
+    # Fail closed: a missing or broken config must not let every write through.
+    hook = hook_with_config(tmp_path_factory.mktemp("hook"), config)
+    result = run_hook_stdin(write_payload(Path("."), "src/x.py"), hook=hook)
+    assert result.returncode == 2
+    assert f"can't read {cause}" in result.stderr
+
+
+def test_guard_shipped_config_allows_source_file(run_hook_stdin: StdinRunner, tmp_path: Path) -> None:
+    assert run_hook_stdin(write_payload(tmp_path, "src/x.py"), hook=HOOK).returncode == 0
+
+
+def test_guard_config_presets_combine() -> None:
+    # Turning on every preset at once must still be valid TOML, with no path listed twice.
+    config = tomllib.loads(uncomment_presets(CONFIG.read_text(encoding="utf-8")))
+    sources = [*config["redirects"], *config["prefix_redirects"]]
+    assert len({s.lower() for s in sources}) == len(sources)
+    # A target is never itself redirected, so following a redirect never loops.
+    targets = [*config["redirects"].values(), *config["prefix_redirects"].values()]
+    assert not {t.lower() for t in targets} & {s.lower() for s in sources}
+
+
+# endregion
+
+
 # region Malformed payload
 @pytest.mark.parametrize(
     "stdin",
@@ -296,6 +351,7 @@ def run_configured_command(project_dir: Path, stdin: str) -> subprocess.Complete
     hooks_dir = project_dir / ".claude" / "hooks"
     hooks_dir.mkdir(parents=True)
     shutil.copy(HOOK, hooks_dir / HOOK.name)
+    shutil.copy(CONFIG, hooks_dir / CONFIG.name)
     return subprocess.run(  # noqa: S603 - fixed shell and the repository's own hook command
         [shell, "-c", command],
         input=stdin,

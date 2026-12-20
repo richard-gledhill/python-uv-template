@@ -14,5 +14,5 @@ The technical spec for the work goes in [`../plan/SPEC.md`](../plan/README.md), 
 here.
 
 Agents don't edit an existing doc here without asking, and create a new one only when asked. To have the guard hook
-enforce this, add `docs/development/requirements/` to `PROTECTED_DIRS` in `.claude/hooks/guard_docs.py` (empty by
+enforce this, add `docs/development/requirements/` to `protected_dirs` in `.claude/hooks/guard_docs.toml` (empty by
 default): it then blocks agent edits to existing files in this folder, and still allows creating new ones.
