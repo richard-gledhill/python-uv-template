@@ -3,6 +3,7 @@
 This guide is for anyone working on the project. Follow [Set up your environment](#set-up-your-environment) once,
 then use [Day-to-day work](#day-to-day-work) when you need to do something specific,
 [Reference](#reference) to look something up, and [How it fits together](#how-it-fits-together) for the background.
+If the project grows to several packages, [convert it to a uv workspace](#convert-to-a-uv-workspace-optional).
 
 ## Requirements
 
@@ -254,3 +255,113 @@ The project ships rules and guard rails for AI coding agents such as Claude Code
   Its redirects are set in `.claude/hooks/guard_docs.toml`, with a preset for each supported agent skill set; list a
   directory in its `protected_dirs` to protect that directory's existing files too. It doesn't see edits made
   through shell commands.
+
+## Convert to a uv workspace (optional)
+
+If the project needs several packages that share one lockfile, such as a `core` library and a `cli` that depends on
+it, consider converting it to a uv workspace. Read uv's
+[workspaces guide](https://docs.astral.sh/uv/concepts/projects/workspaces/) first if workspaces are new to you; the
+steps below only fit the template's layout and tooling to one.
+
+The root becomes a virtual workspace (it has no `[project]` of its own), and each package gets its own folder under
+`packages/`, with its own `pyproject.toml`, `src/` and `tests/`. The package from the template becomes `core`, and
+`cli` is added beside it. Both live in one namespace package, so they are imported as `my_project.core` and
+`my_project.cli` and installed as `my-project-core` and `my-project-cli`; replace `my_project` and `my-project` with
+your project's names. A namespace package has no `__init__.py` at its top level, `my_project/`.
+
+1. Move the package and its tests into `packages/core/`:
+
+    ```bash
+    mkdir -p packages/core/src/my_project packages/core/tests
+    git mv src/my_project packages/core/src/my_project/core
+    git mv tests/test_foo.py packages/core/tests/
+    ```
+
+    Move each of the package's own test files the same way, and change `my_project.` imports to `my_project.core.`
+    in them and in `docs/modules.md`. The repository's tests (`tests/docs/`, `tests/test_dev_docs_layout.py`,
+    `tests/test_guard_docs.py`) stay in `tests/`. Once `cli` is added in step 4, the layout is:
+
+    ```text
+    ├── packages/
+    │   ├── core/
+    │   │   ├── src/my_project/core/   # was src/my_project/
+    │   │   ├── tests/
+    │   │   ├── pyproject.toml
+    │   │   └── README.md
+    │   └── cli/
+    │       ├── src/my_project/cli/
+    │       ├── tests/
+    │       ├── pyproject.toml
+    │       └── README.md
+    ├── tests/                         # the repository's own tests
+    └── pyproject.toml                 # the workspace root
+    ```
+
+2. Create `packages/core/pyproject.toml`, and move into it the `[project]`, `[project.urls]`, `[build-system]` and
+   `[tool.hatch.*]` tables from the root `pyproject.toml`. Set `name = "my-project-core"`, keep the hatch paths as
+   `src/my_project`, and add a short `packages/core/README.md`: `readme` is read from the package's folder.
+3. In the root `pyproject.toml`, add the workspace and point the tools at both packages. Change only these keys:
+
+    ```toml
+    [tool.uv.workspace]
+    members = ["packages/*"]
+
+    [tool.mypy]
+    files = ["packages/core/src", "packages/cli/src"]
+    # The namespace package spans two source folders, so mypy needs to be told where each one starts.
+    mypy_path = ["packages/core/src", "packages/cli/src"]
+    explicit_package_bases = true
+
+    [tool.pytest.ini_options]
+    testpaths = ["tests", "packages"]
+
+    [tool.coverage.run]
+    source = ["packages/core/src", "packages/cli/src"]
+
+    [tool.ruff.lint.per-file-ignores]
+    "**/tests/*" = ["S101"]
+    ```
+
+    In `zensical.toml`, set the mkdocstrings `paths` to `["packages/core/src", "packages/cli/src"]`.
+
+4. Create `cli`, make it depend on `core` (uv records `my-project-core` as a workspace source), and move its code
+   into the namespace:
+
+    ```bash
+    uv init --package packages/cli --name my-project-cli
+    mkdir -p packages/cli/src/my_project packages/cli/tests
+    mv packages/cli/src/my_project_cli packages/cli/src/my_project/cli
+    uv add --package my-project-cli my-project-core
+    ```
+
+    In `packages/cli/pyproject.toml`, point the script at the new module and tell uv's build backend where it is.
+    deptry checks only top-level names, so it can't tell `my_project.core` from `my_project.cli`; ignore those two
+    reports:
+
+    ```toml
+    [project.scripts]
+    my-project-cli = "my_project.cli:main"
+
+    [tool.uv.build-backend]
+    module-name = "my_project.cli"
+
+    [tool.deptry.per_rule_ignores]
+    DEP002 = ["my-project-core"]
+    DEP003 = ["my_project"]
+    ```
+
+    Then import `my_project.core` from `cli` and add tests in `packages/cli/tests/`. Until then coverage falls
+    below 90%.
+
+5. In the `Makefile`, run deptry in each package's folder, so it reads that package's dependencies: replace
+   `uv run deptry src` with `cd packages/core && uv run deptry src` and `cd packages/cli && uv run deptry src`. In
+   `build`, use `uv build --all-packages`.
+6. The root no longer has a version, so in `.github/workflows/on-release-main.yml` read it with
+   `uv version --short --package my-project-core`. Keep both packages on the same version, or tag each one
+   separately.
+7. Run `uv lock`, then the checks in [Set up your environment](#set-up-your-environment) from step 2. `uv sync`, tox
+   and CI need no other change: in a virtual workspace they install every package.
+
+The logging rule in `docs/development/conventions.md` puts the library's `NullHandler` in its package's
+`__init__.py`; with a namespace package, that is `my_project/core/__init__.py`. If two packages have test files with
+the same name, add `addopts = ["--import-mode=importlib"]` to `[tool.pytest.ini_options]`.
