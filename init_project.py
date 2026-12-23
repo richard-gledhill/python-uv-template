@@ -18,6 +18,7 @@ It uses only the standard library, so it runs before `uv sync`.
 import argparse
 import datetime
 import json
+import keyword
 import re
 import shutil
 import subprocess
@@ -30,6 +31,8 @@ TEMPLATE_NAME = "python-uv-template"
 TEMPLATE_IMPORT = "python_uv_template"
 TEMPLATE_OWNER = "richard-gledhill"
 NAME_PATTERN = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
+# Folders of the repository: a package with one of these names would clash with them.
+REPO_FOLDERS = {"docs", "src", "tests"}
 OWNER_PATTERN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$")
 DESCRIPTION = "<placeholder: one-sentence description of the project>"
 # Rewritten or removed whole, so their template text isn't replaced line by line.
@@ -202,8 +205,9 @@ def _ask(args: argparse.Namespace, root: Path) -> bool:
         args.name = _prompt(
             "Project name (lowercase, hyphens)",
             _as_name(remote_name) or _as_name(root.name),
-            lambda value: bool(NAME_PATTERN.match(value)),
-            "Use lowercase letters, digits and single hyphens, e.g. my-project.",
+            lambda value: _name_problem(value) is None,
+            "Use lowercase letters, digits and single hyphens, e.g. my-project, but not a Python keyword, a "
+            "standard-library module, docs, src or tests.",
         )
     if not args.author:
         args.author = _prompt("Author", _git(root, "config", "user.name", check=False), bool, "Enter a name.")
@@ -255,12 +259,27 @@ def _as_name(text: str | None) -> str | None:
     if not text:
         return None
     name = re.sub(r"[-_. ]+", "-", text.lower()).strip("-")
-    return name if NAME_PATTERN.match(name) else None
+    return name if _name_problem(name) is None else None
+
+
+def _name_problem(name: str) -> str | None:
+    """Why `name` can't be the project's name, or None if it can."""
+    if not NAME_PATTERN.match(name):
+        return "use lowercase letters, digits and single hyphens, e.g. my-project."
+    import_name = name.replace("-", "_")
+    if keyword.iskeyword(import_name):
+        return f"{import_name} is a Python keyword, so the package couldn't be imported."
+    if import_name in sys.stdlib_module_names:
+        return f"{import_name} is a standard-library module, which the package would clash with."
+    if import_name in REPO_FOLDERS:
+        return f"{import_name} is one of the repository's own folders, which the package would clash with."
+    return None
 
 
 def _check_names(name: str, owner: str) -> None:
-    if not NAME_PATTERN.match(name):
-        msg = f"{name!r} isn't a valid name: use lowercase letters, digits and single hyphens, e.g. my-project."
+    problem = _name_problem(name)
+    if problem:
+        msg = f"{name!r} isn't a valid name: {problem}"
         raise InitError(msg)
     if not OWNER_PATTERN.match(owner):
         msg = f"{owner!r} isn't a valid GitHub user or organisation name."
