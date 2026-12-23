@@ -95,6 +95,17 @@ def test_init_renames_package_and_replaces_template_names(initialised: Path) -> 
     assert leftovers == ""
 
 
+def test_init_replaces_names_inside_package(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = copy_template(tmp_path)
+    module = root / "src" / "python_uv_template" / "bar.py"
+    module.write_text('"""Part of python-uv-template."""\n\nfrom python_uv_template.foo import foo\n', encoding="utf-8")
+    git(root, "add", "--all")
+    git(root, "commit", "-q", "-m", "bar")
+    assert run_init(root, monkeypatch) == 0
+    text = (root / "src" / "my_project" / "bar.py").read_text(encoding="utf-8")
+    assert text == '"""Part of my-project."""\n\nfrom my_project.foo import foo\n'
+
+
 def test_init_sets_project_metadata(initialised: Path) -> None:
     pyproject = tomllib.loads((initialised / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert pyproject["name"] == "my-project"
@@ -161,6 +172,28 @@ def test_init_invalid_name_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     assert load_script(root, monkeypatch).main([name, *ARGS[1:]]) == 1
 
 
+@pytest.mark.parametrize(
+    ("name", "cause"),
+    [
+        ("class", "Python keyword"),
+        ("json", "standard-library module"),
+        ("concurrent", "standard-library module"),
+        ("tests", "repository's own folders"),
+        ("src", "repository's own folders"),
+        ("docs", "repository's own folders"),
+    ],
+)
+def test_init_reserved_name_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], name: str, cause: str
+) -> None:
+    root = copy_template(tmp_path)
+    assert load_script(root, monkeypatch).main([name, *ARGS[1:]]) == 1
+    error = capsys.readouterr().err
+    assert f"{name!r} isn't a valid name" in error
+    assert cause in error
+    assert git(root, "status", "--porcelain") == ""
+
+
 # endregion
 
 
@@ -198,6 +231,18 @@ def test_init_prompts_only_missing_values(tmp_path: Path, monkeypatch: pytest.Mo
     pyproject = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert pyproject["authors"] == [{"name": "Jane Doe", "email": "jane@example.com"}]
     assert "Private :: Do Not Upload" not in pyproject["classifiers"]
+
+
+def test_init_prompts_reserved_name_asked_again(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = copy_template(tmp_path)
+    # A repository called json isn't suggested as the default either.
+    git(root, "remote", "add", "origin", "https://github.com/janedoe/json.git")
+    script = load_script(root, monkeypatch)
+    asked = answer_with(script, monkeypatch, "json", "my-project", "Jane Doe", "", "", "", "n")
+    assert script.main([]) == 1
+    assert "[json]" not in asked[0]
+    assert asked[1].startswith("Project name")
+    assert asked[2].startswith("Author")
 
 
 def test_init_prompts_declined_changes_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

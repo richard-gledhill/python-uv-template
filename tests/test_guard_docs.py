@@ -126,11 +126,13 @@ def uncomment_presets(config: str) -> str:
         ("tasks/plan.md", "docs/development/plan/plan.md"),
         ("Tasks/Plan.md", "docs/development/plan/plan.md"),
         ("tasks/todo.md", "docs/development/plan/todo.md"),
-        ("tasks/notes.md", "docs/development/plan/"),
+        ("tasks/feature-x.md", "docs/development/plan/feature-x.md"),
+        ("Tasks/Feature-X.md", "docs/development/plan/Feature-X.md"),
+        ("tasks/auth/notes.md", "docs/development/plan/auth/notes.md"),
         ("plan.md", "docs/development/plan/plan.md"),
         ("todo.md", "docs/development/plan/todo.md"),
         ("docs/development/SPEC.md", "docs/development/plan/SPEC.md"),
-        ("docs/development/tasks/plan.md", "docs/development/plan/"),
+        ("docs/development/tasks/plan.md", "docs/development/plan/plan.md"),
     ],
 )
 def test_guard_misplaced_dev_docs_blocked_redirect(
@@ -138,7 +140,7 @@ def test_guard_misplaced_dev_docs_blocked_redirect(
 ) -> None:
     result = run_hook(str(tmp_path / rel_path))
     assert result.returncode == 2
-    assert f"Write {target}" in result.stderr
+    assert f"Write {target} instead." in result.stderr
 
 
 @pytest.mark.parametrize("rel_path", ["docs/development/conventions.md", "docs/development/constraints.md"])
