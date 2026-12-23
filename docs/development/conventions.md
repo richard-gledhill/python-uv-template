@@ -77,8 +77,8 @@ enforces it. Agents can't edit either file (the guard hook blocks it): change th
   `docs/development/<placeholder: roadmap>.md`; a feature outside the current scope, or code removed from it, goes in
   `docs/development/<placeholder: backlog>.md`.
 - After a rename or behaviour change, grep the docs for the old name or number.
-  `architecture/`, `<placeholder: roadmap>.md` and any generated diagram go stale first. <placeholder: Regenerate diagrams with
-  `make <target>` when imports change.>
+  `architecture/`, `<placeholder: roadmap>.md` and any generated diagram go stale first.
+  <placeholder: Regenerate diagrams with their make target when imports change.>
 
 **Git**
 - Branch and commit names are based on [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
