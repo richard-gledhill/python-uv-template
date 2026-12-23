@@ -72,4 +72,5 @@ def test_repo_has_no_unfilled_placeholders() -> None:
         except UnicodeDecodeError:
             continue  # binary file
         offenders += [f"{rel.as_posix()}:{n}" for n, line in enumerate(lines, 1) if PLACEHOLDER in line]
-    assert offenders == [], "Fill in or delete these placeholders"
+    # The whole list goes in the message: pytest shortens a long list it compares.
+    assert not offenders, "Fill in or delete these placeholders:\n" + "\n".join(offenders)
