@@ -154,13 +154,14 @@ def main(argv: list[str] | None = None) -> int:
 def initialise(root: Path, name: str, author: str, owner: str, *, email: str | None, publish: bool) -> None:
     """Make the copy of the template at `root` into the project `name`, owned by GitHub user `owner`."""
     import_name = name.replace("-", "_")
-    (root / "src" / TEMPLATE_IMPORT).rename(root / "src" / import_name)
     shutil.rmtree(root / "tests" / "template")
     for path in _text_files(root):
         text = path.read_text(encoding="utf-8")
         new = _replace_names(text, name, import_name, owner)
         if new != text:
             path.write_text(new, encoding="utf-8", newline="\n")
+    # After the loop: Git lists the package's files under their old paths.
+    (root / "src" / TEMPLATE_IMPORT).rename(root / "src" / import_name)
     _edit_pyproject(root / "pyproject.toml", author, email, publish=publish)
     _edit_zensical(root / "zensical.toml", author, owner)
     _edit_agents(root / "AGENTS.md", name, owner)
@@ -365,7 +366,7 @@ def _text_files(root: Path) -> list[Path]:
     text_paths = []
     for path in paths:
         if not path.is_file():
-            continue  # deleted or moved above
+            continue  # deleted above
         try:
             path.read_text(encoding="utf-8")
         except UnicodeDecodeError:

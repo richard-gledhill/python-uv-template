@@ -95,6 +95,17 @@ def test_init_renames_package_and_replaces_template_names(initialised: Path) -> 
     assert leftovers == ""
 
 
+def test_init_replaces_names_inside_package(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = copy_template(tmp_path)
+    module = root / "src" / "python_uv_template" / "bar.py"
+    module.write_text('"""Part of python-uv-template."""\n\nfrom python_uv_template.foo import foo\n', encoding="utf-8")
+    git(root, "add", "--all")
+    git(root, "commit", "-q", "-m", "bar")
+    assert run_init(root, monkeypatch) == 0
+    text = (root / "src" / "my_project" / "bar.py").read_text(encoding="utf-8")
+    assert text == '"""Part of my-project."""\n\nfrom my_project.foo import foo\n'
+
+
 def test_init_sets_project_metadata(initialised: Path) -> None:
     pyproject = tomllib.loads((initialised / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert pyproject["name"] == "my-project"
