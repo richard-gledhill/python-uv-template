@@ -54,9 +54,10 @@ if not isinstance(path, str) or not path:
 root = Path(os.environ.get("CLAUDE_PROJECT_DIR", data.get("cwd", "."))).resolve()
 resolved = (root / path).resolve()
 try:
-    rel = resolved.relative_to(root).as_posix().lower()
+    written = resolved.relative_to(root).as_posix()
 except ValueError:
     sys.exit(0)  # outside the repo
+rel = written.lower()
 
 redirects, prefix_redirects, protected_dirs = load_config()
 
@@ -66,6 +67,10 @@ if (rel in PROTECTED and resolved.exists()) or (rel.startswith(protected_dirs) a
         "Describe the change you think is needed in your summary and ask the user to make or approve it."
     )
 
-target = redirects.get(rel) or next((t for prefix, t in prefix_redirects.items() if rel.startswith(prefix)), None)
+target = redirects.get(rel) or next(
+    # Name the whole file, in the case it was written in, not just the folder.
+    (t + written[len(prefix) :] for prefix, t in prefix_redirects.items() if rel.startswith(prefix)),
+    None,
+)
 if target:
     block(f"{rel} is not a development docs path (see AGENTS.md). Write {target} instead.")
