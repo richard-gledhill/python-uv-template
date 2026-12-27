@@ -167,6 +167,9 @@ a paid plan.
    anyone who has had one pull request merged can run workflows without approval.
 5. **Workflow permissions** (Settings → Actions → General): keep "Read repository contents and packages permissions"
    selected, and "Allow GitHub Actions to create and approve pull requests" off.
+6. **Action pinning** (Settings → Actions → General): turn on "Require actions to be pinned to a full-length commit
+   SHA". The workflows already pin every action this way, with its version in a comment, and Dependabot updates both.
+   A tag can be moved to different code; a commit SHA can't.
 
 Whatever the settings, review any `.github/` change by hand before you approve a run or merge. A pull request runs its
 own copy of the workflow, so it can change what `changes` and `ci-ok` check.
