@@ -216,3 +216,6 @@ CLAUDE.local.md
 # Locally installed skills (drop if committing project skills)
 /skills-lock.json
 .claude/skills/
+
+# Local scratch files
+.temp/
