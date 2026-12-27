@@ -5,6 +5,10 @@ long-lived: a requirement outlasts the plans that build it.
 
 - Name each doc `<feature>-prd.md`, for example `auth-flow-prd.md`, and start it from
   [`PRD-template.md`](PRD-template.md).
+- Exceptions include the roadmap and backlog if they exist.
+  - `<placeholder: roadmap>.md`: a list of future features and ideas outside the current scope.
+  - `<placeholder: backlog>.md`: a list of features outside the current scope, and code removed from it. See
+    Docs in [`conventions.md`](../conventions.md).
 - Keep the doc's status in the `status:` field of its front matter: `Draft`, `Accepted`, `Done` or `Superseded`.
   Update it when the work ships (`Done`) or a newer doc replaces it (`Superseded`, with the replacement in
   `superseded-by:` under `links:`).

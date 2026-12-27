@@ -141,13 +141,35 @@ repository's settings:
     - Leave "Require branches to be up to date before merging" off. With it on, each merged Dependabot pull request
       puts the others out of date, and each needs a rebase and a full CI run before it can merge. CI runs again on
       every push to `main`, so a clash between two merged changes still shows up straight away.
-    - Leave the bypass list empty, or set any bypass to "For pull requests only".
+    - Recommended: leave the bypass list empty, so nobody can merge while `ci-ok` is failing. On a personal repository
+      you may prefer to keep a bypass for the "Repository admin" role; set it to "For pull requests only".
+    - If you are the only maintainer, leave the required approvals at 0, as you can't approve your own pull requests.
 2. **GitHub Pages** (Settings → Pages): set Source to **GitHub Actions**, or the docs deploy on release fails.
-3. **Actions** (Settings → Actions → General): keep "Require approval for first-time contributors" on, and review any
-   `.github/` change by hand. A pull request runs its own copy of the workflow, so it can change what `changes` and
-   `ci-ok` check.
-4. **Optional** (Settings → General → Pull Requests): turn on "Allow auto-merge", so a pull request merges by itself
+3. **Optional** (Settings → General → Pull Requests): turn on "Allow auto-merge", so a pull request merges by itself
    once its required checks pass.
+
+### Recommended security settings
+
+The project works without these, but they are recommended for every public repository. A repository created from a
+template doesn't inherit them, so set them for each new project. On a private repository, some may be missing or need
+a paid plan.
+
+1. **Private vulnerability reporting** (Settings → Advanced Security): enable it, so people can report a security
+   problem to you privately instead of in a public issue.
+2. **Dependabot** (Settings → Advanced Security): enable "Dependabot alerts", then "Dependabot security updates". They
+   open a pull request when a dependency has a known vulnerability, outside the monthly schedule in
+   `.github/dependabot.yml`, which covers version updates only.
+3. **Secret scanning** (Settings → Advanced Security): enable it, then "Push protection", which blocks a push that
+   contains a recognised secret. If an alert finds a real secret, revoke it first: removing it from the code isn't
+   enough, as it stays in the Git history.
+4. **Fork pull requests** (Settings → Actions → General): under "Approval for running fork pull request workflows from
+   contributors", choose "Require approval for all external contributors", then save that section. With the default,
+   anyone who has had one pull request merged can run workflows without approval.
+5. **Workflow permissions** (Settings → Actions → General): keep "Read repository contents and packages permissions"
+   selected, and "Allow GitHub Actions to create and approve pull requests" off.
+
+Whatever the settings, review any `.github/` change by hand before you approve a run or merge. A pull request runs its
+own copy of the workflow, so it can change what `changes` and `ci-ok` check.
 
 ## Day-to-day work
 

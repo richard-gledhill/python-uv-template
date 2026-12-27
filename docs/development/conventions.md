@@ -74,8 +74,8 @@ enforces it. Agents can't edit either file (the guard hook blocks it): change th
 - Core Repository Files: Use ALL-CAPS for major root-level files (e.g., `README.md`, `LICENSE`, `AGENTS.md`).
 - Secondary Documentation: Use lowercase for specific topical docs (e.g., `conventions.md`, `constraints.md`).
 - Record a deferred or future item once, and link to it. A gap or small postponed item goes in
-  `docs/development/<placeholder: roadmap>.md`; a feature outside the current scope, or code removed from it, goes in
-  `docs/development/<placeholder: backlog>.md`.
+  `docs/development/requirements/<placeholder: roadmap>.md`; a feature outside the current scope, or code removed from it, goes in
+  `docs/development/requirements/<placeholder: backlog>.md`.
 - After a rename or behaviour change, grep the docs for the old name or number.
   `architecture/`, `<placeholder: roadmap>.md` and any generated diagram go stale first.
   <placeholder: Regenerate diagrams with their make target when imports change.>
