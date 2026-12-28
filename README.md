@@ -103,6 +103,7 @@ Requirements, setup, the day-to-day `make` commands, testing and releasing are i
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── Makefile
+├── SECURITY.md           # how to report a vulnerability
 ├── pyproject.toml
 ├── tox.ini
 └── zensical.toml
