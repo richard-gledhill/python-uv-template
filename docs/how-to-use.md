@@ -155,7 +155,8 @@ template doesn't inherit them, so set them for each new project. On a private re
 a paid plan.
 
 1. **Private vulnerability reporting** (Settings → Advanced Security): enable it, so people can report a security
-   problem to you privately instead of in a public issue.
+   problem to you privately instead of in a public issue. The report link in `SECURITY.md` only works once this is on.
+   If your project relies on outside data or services, say in `SECURITY.md` that problems with them are out of scope.
 2. **Dependabot** (Settings → Advanced Security): enable "Dependabot alerts", then "Dependabot security updates". They
    open a pull request when a dependency has a known vulnerability, outside the monthly schedule in
    `.github/dependabot.yml`, which covers version updates only.
@@ -170,6 +171,9 @@ a paid plan.
 6. **Action pinning** (Settings → Actions → General): turn on "Require actions to be pinned to a full-length commit
    SHA". The workflows already pin every action this way, with its version in a comment, and Dependabot updates both.
    A tag can be moved to different code; a commit SHA can't.
+7. **Release tags** (Settings → Rules → Rulesets → New tag ruleset): target the pattern `v*`, turn on "Restrict updates",
+   "Restrict deletions" and "Block force pushes", and leave the bypass list empty. A published version then can't be
+   moved to different code or deleted, and you can still create new tags. To fix a bad release, publish a new version.
 
 Whatever the settings, review any `.github/` change by hand before you approve a run or merge. A pull request runs its
 own copy of the workflow, so it can change what `changes` and `ci-ok` check.

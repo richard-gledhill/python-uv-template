@@ -11,6 +11,9 @@ You can contribute in many ways:
 
 Report bugs at https://github.com/richard-gledhill/python-uv-template/issues
 
+Don't report a security problem there. Report it privately, as described in
+[SECURITY.md](https://github.com/richard-gledhill/python-uv-template/blob/main/SECURITY.md).
+
 If you are reporting a bug, please include:
 
 - Your operating system name and version.
