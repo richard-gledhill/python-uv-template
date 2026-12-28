@@ -12,6 +12,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+# Read-only whatever the repository's default token permissions are.
+permissions:
+  contents: read
+
 jobs:
   check-branch-name:
     # Dependabot branches are always prefixed "dependabot/" (not configurable via
